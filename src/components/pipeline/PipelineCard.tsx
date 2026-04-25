@@ -1,9 +1,9 @@
 import { Loader2 } from 'lucide-react'
-import type { MetaPart, StageType } from './types'
-import { stageStyles } from './helpers'
+import type { MetaPart, ViewMode } from './types'
+import { viewModeStyles } from './helpers'
 
 export interface PipelineCardProps {
-	stage: StageType
+	viewMode: ViewMode
 	displayRef: string
 	refType: 'COMMIT' | 'TAG'
 	isRunning?: boolean
@@ -13,7 +13,7 @@ export interface PipelineCardProps {
 }
 
 export function PipelineCard({
-	stage,
+	viewMode,
 	displayRef,
 	refType,
 	isRunning = false,
@@ -21,7 +21,7 @@ export function PipelineCard({
 	children,
 	className = '',
 }: PipelineCardProps) {
-	const stageStyle = stageStyles[stage]
+	const style = viewModeStyles[viewMode]
 
 	return (
 		<div
@@ -32,14 +32,14 @@ export function PipelineCard({
 			<div className="flex items-start gap-4">
 				<div
 					className={`w-1 rounded-full self-stretch ${
-						isRunning ? 'bg-blue-400 animate-pulse-slow' : stageStyle.accent
+						isRunning ? 'bg-blue-400 animate-pulse-slow' : style.accent
 					}`}
 				/>
 				<div className="flex-1 min-w-0 space-y-1.5">
 					<div className="flex items-center justify-between gap-2">
 						<div className="flex items-center gap-2">
 							<span className="font-mono text-base font-semibold text-foreground">{displayRef}</span>
-							<span className={`px-1.5 py-0 text-[10px] rounded uppercase tracking-wide ${stageStyle.badge}`}>
+							<span className={`px-1.5 py-0 text-[10px] rounded uppercase tracking-wide ${style.badge}`}>
 								{refType}
 							</span>
 							{isRunning && (

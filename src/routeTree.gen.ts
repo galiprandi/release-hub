@@ -11,9 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VerificationPageRouteImport } from './routes/verification-page'
 import { Route as SetupRouteImport } from './routes/setup'
-import { Route as QueriesRouteImport } from './routes/queries'
 import { Route as MockSekiRouteImport } from './routes/mock-seki'
 import { Route as HealthRouteImport } from './routes/health'
+import { Route as FetcherRouteImport } from './routes/fetcher'
 import { Route as DockerRouteImport } from './routes/docker'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProductOrgProductRouteImport } from './routes/product.$org.$product'
@@ -29,11 +29,6 @@ const SetupRoute = SetupRouteImport.update({
   path: '/setup',
   getParentRoute: () => rootRouteImport,
 } as any)
-const QueriesRoute = QueriesRouteImport.update({
-  id: '/queries',
-  path: '/queries',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const MockSekiRoute = MockSekiRouteImport.update({
   id: '/mock-seki',
   path: '/mock-seki',
@@ -42,6 +37,11 @@ const MockSekiRoute = MockSekiRouteImport.update({
 const HealthRoute = HealthRouteImport.update({
   id: '/health',
   path: '/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FetcherRoute = FetcherRouteImport.update({
+  id: '/fetcher',
+  path: '/fetcher',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DockerRoute = DockerRouteImport.update({
@@ -68,9 +68,9 @@ const ProductOrgProductIndexRoute = ProductOrgProductIndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/docker': typeof DockerRoute
+  '/fetcher': typeof FetcherRoute
   '/health': typeof HealthRoute
   '/mock-seki': typeof MockSekiRoute
-  '/queries': typeof QueriesRoute
   '/setup': typeof SetupRoute
   '/verification-page': typeof VerificationPageRoute
   '/product/$org/$product': typeof ProductOrgProductRouteWithChildren
@@ -79,9 +79,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/docker': typeof DockerRoute
+  '/fetcher': typeof FetcherRoute
   '/health': typeof HealthRoute
   '/mock-seki': typeof MockSekiRoute
-  '/queries': typeof QueriesRoute
   '/setup': typeof SetupRoute
   '/verification-page': typeof VerificationPageRoute
   '/product/$org/$product': typeof ProductOrgProductIndexRoute
@@ -90,9 +90,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/docker': typeof DockerRoute
+  '/fetcher': typeof FetcherRoute
   '/health': typeof HealthRoute
   '/mock-seki': typeof MockSekiRoute
-  '/queries': typeof QueriesRoute
   '/setup': typeof SetupRoute
   '/verification-page': typeof VerificationPageRoute
   '/product/$org/$product': typeof ProductOrgProductRouteWithChildren
@@ -103,9 +103,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/docker'
+    | '/fetcher'
     | '/health'
     | '/mock-seki'
-    | '/queries'
     | '/setup'
     | '/verification-page'
     | '/product/$org/$product'
@@ -114,9 +114,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/docker'
+    | '/fetcher'
     | '/health'
     | '/mock-seki'
-    | '/queries'
     | '/setup'
     | '/verification-page'
     | '/product/$org/$product'
@@ -124,9 +124,9 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/docker'
+    | '/fetcher'
     | '/health'
     | '/mock-seki'
-    | '/queries'
     | '/setup'
     | '/verification-page'
     | '/product/$org/$product'
@@ -136,9 +136,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DockerRoute: typeof DockerRoute
+  FetcherRoute: typeof FetcherRoute
   HealthRoute: typeof HealthRoute
   MockSekiRoute: typeof MockSekiRoute
-  QueriesRoute: typeof QueriesRoute
   SetupRoute: typeof SetupRoute
   VerificationPageRoute: typeof VerificationPageRoute
   ProductOrgProductRoute: typeof ProductOrgProductRouteWithChildren
@@ -160,13 +160,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SetupRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/queries': {
-      id: '/queries'
-      path: '/queries'
-      fullPath: '/queries'
-      preLoaderRoute: typeof QueriesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/mock-seki': {
       id: '/mock-seki'
       path: '/mock-seki'
@@ -179,6 +172,13 @@ declare module '@tanstack/react-router' {
       path: '/health'
       fullPath: '/health'
       preLoaderRoute: typeof HealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/fetcher': {
+      id: '/fetcher'
+      path: '/fetcher'
+      fullPath: '/fetcher'
+      preLoaderRoute: typeof FetcherRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/docker': {
@@ -226,9 +226,9 @@ const ProductOrgProductRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DockerRoute: DockerRoute,
+  FetcherRoute: FetcherRoute,
   HealthRoute: HealthRoute,
   MockSekiRoute: MockSekiRoute,
-  QueriesRoute: QueriesRoute,
   SetupRoute: SetupRoute,
   VerificationPageRoute: VerificationPageRoute,
   ProductOrgProductRoute: ProductOrgProductRouteWithChildren,

@@ -196,9 +196,9 @@ export function RepoSearch() {
                     <div className="flex items-start gap-3">
                       <div className="flex-1 min-w-0">
                         <Link
-                          to="/product/$org/$product"
-                          params={{ org, product: name }}
-                          search={{ stage: 'staging', event: 'commit' }}
+                          to="/github/$org/$repo"
+                          params={{ org, repo: name }}
+                          search={{ view: 'commits' }}
                           onClick={() => handleSelect()}
                           className="block"
                         >

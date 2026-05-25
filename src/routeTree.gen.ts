@@ -9,33 +9,25 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SetupRouteImport } from './routes/setup'
-import { Route as NovedadesRouteImport } from './routes/novedades'
 import { Route as KubernetesRouteImport } from './routes/kubernetes'
-import { Route as HealthRouteImport } from './routes/health'
 import { Route as GithubRouteImport } from './routes/github'
 import { Route as FetcherRouteImport } from './routes/fetcher'
 import { Route as DockerRouteImport } from './routes/docker'
-import { Route as GithubOrgRepoRouteImport } from './routes/github.$org.$repo'
+import { Route as NovedadesIndexRouteImport } from './routes/novedades/index'
+import { Route as KubernetesIndexRouteImport } from './routes/kubernetes/index'
+import { Route as HealthIndexRouteImport } from './routes/health/index'
+import { Route as GithubIndexRouteImport } from './routes/github/index'
+import { Route as FetcherIndexRouteImport } from './routes/fetcher/index'
+import { Route as DockerIndexRouteImport } from './routes/docker/index'
+import { Route as KubernetesSetupRouteImport } from './routes/kubernetes/setup'
+import { Route as GithubSetupRouteImport } from './routes/github/setup'
+import { Route as FetcherSetupRouteImport } from './routes/fetcher/setup'
+import { Route as DockerSetupRouteImport } from './routes/docker/setup'
+import { Route as GithubOrgRepoRouteImport } from './routes/github/$org.$repo'
 
-const SetupRoute = SetupRouteImport.update({
-  id: '/setup',
-  path: '/setup',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const NovedadesRoute = NovedadesRouteImport.update({
-  id: '/novedades',
-  path: '/novedades',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const KubernetesRoute = KubernetesRouteImport.update({
   id: '/kubernetes',
   path: '/kubernetes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const HealthRoute = HealthRouteImport.update({
-  id: '/health',
-  path: '/health',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GithubRoute = GithubRouteImport.update({
@@ -53,6 +45,56 @@ const DockerRoute = DockerRouteImport.update({
   path: '/docker',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NovedadesIndexRoute = NovedadesIndexRouteImport.update({
+  id: '/novedades/',
+  path: '/novedades/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KubernetesIndexRoute = KubernetesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => KubernetesRoute,
+} as any)
+const HealthIndexRoute = HealthIndexRouteImport.update({
+  id: '/health/',
+  path: '/health/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GithubIndexRoute = GithubIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GithubRoute,
+} as any)
+const FetcherIndexRoute = FetcherIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => FetcherRoute,
+} as any)
+const DockerIndexRoute = DockerIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DockerRoute,
+} as any)
+const KubernetesSetupRoute = KubernetesSetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => KubernetesRoute,
+} as any)
+const GithubSetupRoute = GithubSetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => GithubRoute,
+} as any)
+const FetcherSetupRoute = FetcherSetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => FetcherRoute,
+} as any)
+const DockerSetupRoute = DockerSetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => DockerRoute,
+} as any)
 const GithubOrgRepoRoute = GithubOrgRepoRouteImport.update({
   id: '/$org/$repo',
   path: '/$org/$repo',
@@ -60,34 +102,51 @@ const GithubOrgRepoRoute = GithubOrgRepoRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/docker': typeof DockerRoute
-  '/fetcher': typeof FetcherRoute
+  '/docker': typeof DockerRouteWithChildren
+  '/fetcher': typeof FetcherRouteWithChildren
   '/github': typeof GithubRouteWithChildren
-  '/health': typeof HealthRoute
-  '/kubernetes': typeof KubernetesRoute
-  '/novedades': typeof NovedadesRoute
-  '/setup': typeof SetupRoute
+  '/kubernetes': typeof KubernetesRouteWithChildren
+  '/docker/setup': typeof DockerSetupRoute
+  '/fetcher/setup': typeof FetcherSetupRoute
+  '/github/setup': typeof GithubSetupRoute
+  '/kubernetes/setup': typeof KubernetesSetupRoute
+  '/docker/': typeof DockerIndexRoute
+  '/fetcher/': typeof FetcherIndexRoute
+  '/github/': typeof GithubIndexRoute
+  '/health/': typeof HealthIndexRoute
+  '/kubernetes/': typeof KubernetesIndexRoute
+  '/novedades/': typeof NovedadesIndexRoute
   '/github/$org/$repo': typeof GithubOrgRepoRoute
 }
 export interface FileRoutesByTo {
-  '/docker': typeof DockerRoute
-  '/fetcher': typeof FetcherRoute
-  '/github': typeof GithubRouteWithChildren
-  '/health': typeof HealthRoute
-  '/kubernetes': typeof KubernetesRoute
-  '/novedades': typeof NovedadesRoute
-  '/setup': typeof SetupRoute
+  '/docker/setup': typeof DockerSetupRoute
+  '/fetcher/setup': typeof FetcherSetupRoute
+  '/github/setup': typeof GithubSetupRoute
+  '/kubernetes/setup': typeof KubernetesSetupRoute
+  '/docker': typeof DockerIndexRoute
+  '/fetcher': typeof FetcherIndexRoute
+  '/github': typeof GithubIndexRoute
+  '/health': typeof HealthIndexRoute
+  '/kubernetes': typeof KubernetesIndexRoute
+  '/novedades': typeof NovedadesIndexRoute
   '/github/$org/$repo': typeof GithubOrgRepoRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/docker': typeof DockerRoute
-  '/fetcher': typeof FetcherRoute
+  '/docker': typeof DockerRouteWithChildren
+  '/fetcher': typeof FetcherRouteWithChildren
   '/github': typeof GithubRouteWithChildren
-  '/health': typeof HealthRoute
-  '/kubernetes': typeof KubernetesRoute
-  '/novedades': typeof NovedadesRoute
-  '/setup': typeof SetupRoute
+  '/kubernetes': typeof KubernetesRouteWithChildren
+  '/docker/setup': typeof DockerSetupRoute
+  '/fetcher/setup': typeof FetcherSetupRoute
+  '/github/setup': typeof GithubSetupRoute
+  '/kubernetes/setup': typeof KubernetesSetupRoute
+  '/docker/': typeof DockerIndexRoute
+  '/fetcher/': typeof FetcherIndexRoute
+  '/github/': typeof GithubIndexRoute
+  '/health/': typeof HealthIndexRoute
+  '/kubernetes/': typeof KubernetesIndexRoute
+  '/novedades/': typeof NovedadesIndexRoute
   '/github/$org/$repo': typeof GithubOrgRepoRoute
 }
 export interface FileRouteTypes {
@@ -96,71 +155,66 @@ export interface FileRouteTypes {
     | '/docker'
     | '/fetcher'
     | '/github'
-    | '/health'
     | '/kubernetes'
-    | '/novedades'
-    | '/setup'
+    | '/docker/setup'
+    | '/fetcher/setup'
+    | '/github/setup'
+    | '/kubernetes/setup'
+    | '/docker/'
+    | '/fetcher/'
+    | '/github/'
+    | '/health/'
+    | '/kubernetes/'
+    | '/novedades/'
     | '/github/$org/$repo'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/docker/setup'
+    | '/fetcher/setup'
+    | '/github/setup'
+    | '/kubernetes/setup'
     | '/docker'
     | '/fetcher'
     | '/github'
     | '/health'
     | '/kubernetes'
     | '/novedades'
-    | '/setup'
     | '/github/$org/$repo'
   id:
     | '__root__'
     | '/docker'
     | '/fetcher'
     | '/github'
-    | '/health'
     | '/kubernetes'
-    | '/novedades'
-    | '/setup'
+    | '/docker/setup'
+    | '/fetcher/setup'
+    | '/github/setup'
+    | '/kubernetes/setup'
+    | '/docker/'
+    | '/fetcher/'
+    | '/github/'
+    | '/health/'
+    | '/kubernetes/'
+    | '/novedades/'
     | '/github/$org/$repo'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  DockerRoute: typeof DockerRoute
-  FetcherRoute: typeof FetcherRoute
+  DockerRoute: typeof DockerRouteWithChildren
+  FetcherRoute: typeof FetcherRouteWithChildren
   GithubRoute: typeof GithubRouteWithChildren
-  HealthRoute: typeof HealthRoute
-  KubernetesRoute: typeof KubernetesRoute
-  NovedadesRoute: typeof NovedadesRoute
-  SetupRoute: typeof SetupRoute
+  KubernetesRoute: typeof KubernetesRouteWithChildren
+  HealthIndexRoute: typeof HealthIndexRoute
+  NovedadesIndexRoute: typeof NovedadesIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/setup': {
-      id: '/setup'
-      path: '/setup'
-      fullPath: '/setup'
-      preLoaderRoute: typeof SetupRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/novedades': {
-      id: '/novedades'
-      path: '/novedades'
-      fullPath: '/novedades'
-      preLoaderRoute: typeof NovedadesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/kubernetes': {
       id: '/kubernetes'
       path: '/kubernetes'
       fullPath: '/kubernetes'
       preLoaderRoute: typeof KubernetesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/health': {
-      id: '/health'
-      path: '/health'
-      fullPath: '/health'
-      preLoaderRoute: typeof HealthRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/github': {
@@ -184,6 +238,76 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DockerRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/novedades/': {
+      id: '/novedades/'
+      path: '/novedades'
+      fullPath: '/novedades/'
+      preLoaderRoute: typeof NovedadesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kubernetes/': {
+      id: '/kubernetes/'
+      path: '/'
+      fullPath: '/kubernetes/'
+      preLoaderRoute: typeof KubernetesIndexRouteImport
+      parentRoute: typeof KubernetesRoute
+    }
+    '/health/': {
+      id: '/health/'
+      path: '/health'
+      fullPath: '/health/'
+      preLoaderRoute: typeof HealthIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/github/': {
+      id: '/github/'
+      path: '/'
+      fullPath: '/github/'
+      preLoaderRoute: typeof GithubIndexRouteImport
+      parentRoute: typeof GithubRoute
+    }
+    '/fetcher/': {
+      id: '/fetcher/'
+      path: '/'
+      fullPath: '/fetcher/'
+      preLoaderRoute: typeof FetcherIndexRouteImport
+      parentRoute: typeof FetcherRoute
+    }
+    '/docker/': {
+      id: '/docker/'
+      path: '/'
+      fullPath: '/docker/'
+      preLoaderRoute: typeof DockerIndexRouteImport
+      parentRoute: typeof DockerRoute
+    }
+    '/kubernetes/setup': {
+      id: '/kubernetes/setup'
+      path: '/setup'
+      fullPath: '/kubernetes/setup'
+      preLoaderRoute: typeof KubernetesSetupRouteImport
+      parentRoute: typeof KubernetesRoute
+    }
+    '/github/setup': {
+      id: '/github/setup'
+      path: '/setup'
+      fullPath: '/github/setup'
+      preLoaderRoute: typeof GithubSetupRouteImport
+      parentRoute: typeof GithubRoute
+    }
+    '/fetcher/setup': {
+      id: '/fetcher/setup'
+      path: '/setup'
+      fullPath: '/fetcher/setup'
+      preLoaderRoute: typeof FetcherSetupRouteImport
+      parentRoute: typeof FetcherRoute
+    }
+    '/docker/setup': {
+      id: '/docker/setup'
+      path: '/setup'
+      fullPath: '/docker/setup'
+      preLoaderRoute: typeof DockerSetupRouteImport
+      parentRoute: typeof DockerRoute
+    }
     '/github/$org/$repo': {
       id: '/github/$org/$repo'
       path: '/$org/$repo'
@@ -194,25 +318,68 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface DockerRouteChildren {
+  DockerSetupRoute: typeof DockerSetupRoute
+  DockerIndexRoute: typeof DockerIndexRoute
+}
+
+const DockerRouteChildren: DockerRouteChildren = {
+  DockerSetupRoute: DockerSetupRoute,
+  DockerIndexRoute: DockerIndexRoute,
+}
+
+const DockerRouteWithChildren =
+  DockerRoute._addFileChildren(DockerRouteChildren)
+
+interface FetcherRouteChildren {
+  FetcherSetupRoute: typeof FetcherSetupRoute
+  FetcherIndexRoute: typeof FetcherIndexRoute
+}
+
+const FetcherRouteChildren: FetcherRouteChildren = {
+  FetcherSetupRoute: FetcherSetupRoute,
+  FetcherIndexRoute: FetcherIndexRoute,
+}
+
+const FetcherRouteWithChildren =
+  FetcherRoute._addFileChildren(FetcherRouteChildren)
+
 interface GithubRouteChildren {
+  GithubSetupRoute: typeof GithubSetupRoute
+  GithubIndexRoute: typeof GithubIndexRoute
   GithubOrgRepoRoute: typeof GithubOrgRepoRoute
 }
 
 const GithubRouteChildren: GithubRouteChildren = {
+  GithubSetupRoute: GithubSetupRoute,
+  GithubIndexRoute: GithubIndexRoute,
   GithubOrgRepoRoute: GithubOrgRepoRoute,
 }
 
 const GithubRouteWithChildren =
   GithubRoute._addFileChildren(GithubRouteChildren)
 
+interface KubernetesRouteChildren {
+  KubernetesSetupRoute: typeof KubernetesSetupRoute
+  KubernetesIndexRoute: typeof KubernetesIndexRoute
+}
+
+const KubernetesRouteChildren: KubernetesRouteChildren = {
+  KubernetesSetupRoute: KubernetesSetupRoute,
+  KubernetesIndexRoute: KubernetesIndexRoute,
+}
+
+const KubernetesRouteWithChildren = KubernetesRoute._addFileChildren(
+  KubernetesRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
-  DockerRoute: DockerRoute,
-  FetcherRoute: FetcherRoute,
+  DockerRoute: DockerRouteWithChildren,
+  FetcherRoute: FetcherRouteWithChildren,
   GithubRoute: GithubRouteWithChildren,
-  HealthRoute: HealthRoute,
-  KubernetesRoute: KubernetesRoute,
-  NovedadesRoute: NovedadesRoute,
-  SetupRoute: SetupRoute,
+  KubernetesRoute: KubernetesRouteWithChildren,
+  HealthIndexRoute: HealthIndexRoute,
+  NovedadesIndexRoute: NovedadesIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

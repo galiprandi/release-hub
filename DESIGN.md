@@ -84,7 +84,7 @@ focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none focus
 - Inputs con `border-input` y `bg-background`.
 
 ### Table (Resonancia Industrial)
-- **Contenedor**: `rounded-xl`, `border-border/60`, `shadow-sm`, `overflow-hidden`.
+- **Contenedor**: `rounded-xl`, `border-border/60`, `shadow-sm`, `overflow-hidden`, `bg-background`.
 - **Encabezados**: `bg-muted/40` con celdas `text-xs font-bold uppercase tracking-wider text-muted-foreground border-b border-border/60`.
 - **Filas**: `hover:bg-muted/20`, `transition-colors`, `divide-y` en el `tbody`.
 - **Filtros Integrados**: Botones ultra-compactos `text-[10px] font-bold uppercase tracking-wider`.
@@ -322,3 +322,7 @@ Si el header sticky no funciona:
 2. Verificar que el elemento con `sticky` tenga un ancestro con scroll
 3. Usar `sticky top-0` (no `top-4` u otro valor a menos que sea intencional)
 4. Verificar `z-index` (debe ser mayor que elementos detrás)
+### GitHub Repository Detail Standard
+- **Pipeline Monitor**: Uso obligatorio de `UnifiedPipelineMonitor`.
+- **Navegación**: Utilizar `FilterBar` con `variant="tabs"` para alternar entre vistas (Commits/Tags).
+- **Acciones**: Links externos (PRs, Actions) estandarizados con estilo `rounded-lg`, `bg-muted/40` y `text-xs font-bold uppercase`.

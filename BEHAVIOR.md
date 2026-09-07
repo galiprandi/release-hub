@@ -77,9 +77,6 @@
 - should validate Kubernetes contexts correctly
 - should validate Kubernetes resource names correctly
 
-## Module: api/seki
-- fetchPipelinesByEnvironment retorna pipelines por ambiente
-
 ## Module: XSS Vulnerability Audit
 - should escape HTML in highlighted code
 - should escape HTML tags to prevent XSS
@@ -128,17 +125,20 @@
 - debe retornar objeto vacío si el JSON es inválido
 - debe retornar permisos cuando el comando es exitoso
 
-## Module: useSekiTokenRefresh
-- falla si el comando no devuelve token
-- falla si el token no tiene formato JWT
-- obtiene y devuelve el token correctamente
-- propaga errores del comando
-
 ## Module: useWebMCP
 - get_repo_details tool calls runCommand correctly
 - promote_to_production tool calls APIs correctly
 - registers all tools on mount
 - search_repositories tool calls runCommand correctly
+
+## Module: sendSystemNotification
+- does not fire browser notification when muted
+- falls back to browser Notification API when all commands fail
+- falls back to osascript when terminal-notifier fails
+- fires a notification when no setting exists (default: enabled)
+- fires a notification when systemNotificationsEnabled is explicitly true
+- is muted when systemNotificationsEnabled is false (no command, no browser notification)
+- treats invalid JSON in settings as enabled (default)
 
 ## Module: curlParser
 - should handle encoded brackets in Seki URLs
@@ -178,12 +178,6 @@
 - should identify IPv4 range variations
 - should identify internal addresses
 - should succeed when process closes before timeout
-
-## Module: sekiToken utility
-- retorna el token string o null
-- retorna false si sekiToken es nulo o no existe
-- retorna false si storage es nulo o JSON inválido
-- retorna true si el token existe
 
 ## Module: AIChatModal
 - calls prompt with multimodal signature when send button is clicked
@@ -312,6 +306,15 @@
 - should suggest next version correctly
 - should toggle commits list with accessibility attributes
 
+## Module: api/seki
+- fetchPipelinesByEnvironment returns pipelines by environment
+
+## Module: sekiToken utility
+- returns false if storage is null or invalid JSON
+- returns false if token is null or missing
+- returns the token string or null
+- returns true if the token exists in plugin storage
+
 ## Module: pulsarAdapter
 - detects failed image and extracts error step
 - fetches and separates staging and production
@@ -371,29 +374,3 @@
 - formats minutes and seconds
 - formats only seconds
 - returns undefined for missing start
-
-## Module: sekiAdapter
-- should extract error markdown from failed subevents
-- should fetch and transform both environments
-- should handle null environments in response
-- should return null on API errors
-- should transform events and subevents correctly
-
-## Module: Seki Types
-- should accept valid state values
-- should create a valid pipeline event
-- should create valid pipeline data structure
-- should support TAG refType
-
-## Module: extractRoutes
-- deduplicates URLs
-- extracts URLs from DEPLOY events markdown
-- filters out internal Kubernetes URLs
-- returns empty array for non-DEPLOY events
-
-## Module: getPipelineStatusInfo
-- detects FAILED from deploy events
-- detects SUCCESS when all deploy events succeed
-- falls back to last event state
-- returns undefined status for empty events
-- returns undefined status for undefined events

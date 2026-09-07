@@ -1,6 +1,6 @@
 import axios from 'axios'
-import type { PipelinesByEnvResponse } from './seki.type'
-import { getSekiToken } from '@/utils/sekiToken'
+import type { PipelinesByEnvResponse } from './api.type'
+import { getSekiToken } from './tokenStorage'
 
 // Helper to serialize params with bracket notation for nested objects
 const serializeParams = (params: Record<string, unknown>): string => {

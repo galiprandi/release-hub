@@ -31,7 +31,7 @@ export function useDiscordChannel(_repo?: string) {
 		// Save to global settings
 		try {
 			const settings = localStorage.getItem('releasehub_settings')
-			const parsed = settings ? JSON.parse(settings) : { sekiToken: null, discordWebhook: null }
+			const parsed = settings ? JSON.parse(settings) : { discordWebhook: null }
 			parsed.discordWebhook = webhookUrl
 			localStorage.setItem('releasehub_settings', JSON.stringify(parsed))
 		} catch (error) {

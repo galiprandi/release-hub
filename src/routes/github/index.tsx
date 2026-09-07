@@ -44,10 +44,9 @@ import { ItemProjectSelectionDialog } from "@/components/shared/ItemProjectSelec
 import { EmptyState } from "@/components/shared/EmptyState";
 import { useUserCollections } from "@/hooks/useUserCollections";
 import { useUserReposSummary } from "@/hooks/useUserReposSummary";
-import { useSettings } from "@/hooks/useSettings";
 import { useSekiDeployNotifications } from "@/hooks/useSekiDeployNotifications";
-import { usePipelineWithHealth } from "@/plugins/pipeline/seki/hooks/usePipelineWithHealth";
-import { useHealthMonitor } from "@/plugins/pipeline/seki/hooks/useHealthMonitor";
+import { usePipelineWithHealth } from "@/plugins/seki/hooks/usePipelineWithHealth";
+import { useHealthMonitor } from "@/plugins/seki/hooks/useHealthMonitor";
 import {
 	useRepoDashboardDetails,
 	type RepoDetails,
@@ -57,7 +56,7 @@ import {
 import { queryKeys, applyCachePolicy } from "@/lib/queryKeys";
 import { runCommand } from "@/api/exec";
 import DayJS from "@/lib/dayjs";
-import { getPipelineStatusInfo } from "@/plugins/pipeline/seki/utils";
+import { getPipelineStatusInfo } from "@/plugins/seki/utils";
 
 const dashboardSearchSchema = z.object({
 	tab: z.string().optional().catch("favorites"),
@@ -76,10 +75,8 @@ function Dashboard() {
 	const navigate = useNavigate({ from: "/github/" });
 	const { favorites, projects, toggleFavorite } = useUserCollections();
 	const { data: summaryData } = useUserReposSummary();
-	const { settings } = useSettings();
 	useSekiDeployNotifications({
 		repos: favorites,
-		enabled: settings.sekiNotificationsEnabled,
 	});
 	const { location } = useRouterState();
 	const isIndexRoute = location.pathname === "/github";

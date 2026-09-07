@@ -23,6 +23,9 @@ export const SAFE_COMMANDS = [
   'echo',
   'jq',
   'seki',
+  'osascript',
+  'notify-send',
+  'terminal-notifier',
 ];
 
 /**

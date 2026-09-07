@@ -22,17 +22,17 @@
  */
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { SekiPipelineMonitorData } from "@/plugins/pipeline/seki/components";
-import { transformSekiData } from "@/plugins/pipeline/seki/adapter";
-import type { SekiPipelinesByEnv } from "@/plugins/pipeline/seki/adapter";
-import type { PipelineStatusResponse } from "@/api/seki.type";
-import type { SekiPipelineEvent, SekiPipelineData } from "@/plugins/pipeline/seki/types";
-import { getPipelineStatusInfo } from "@/plugins/pipeline/seki/utils";
+import { SekiPipelineMonitorData } from "@/plugins/seki/components";
+import { transformSekiData } from "@/plugins/seki/adapter";
+import type { SekiPipelinesByEnv } from "@/plugins/seki/adapter";
+import type { PipelineStatusResponse } from "@/plugins/seki/api.type";
+import type { SekiPipelineEvent, SekiPipelineData } from "@/plugins/seki/types";
+import { getPipelineStatusInfo } from "@/plugins/seki/utils";
 import { CommitLink } from "@/github/components/CommitLink";
 import { TagLink } from "@/github/components/TagLink";
 import { PageLayout } from "@/layouts/PageLayout";
-import mockRaw from "@/plugins/pipeline/seki/dev/sek.mock.json";
-import { failedDeployMock } from "@/plugins/pipeline/seki/dev/failedDeployMock";
+import mockRaw from "@/plugins/seki/dev/sek.mock.json";
+import { failedDeployMock } from "@/plugins/seki/dev/failedDeployMock";
 
 export const Route = createFileRoute("/dev/seki-preview")({
 	component: SekiPreviewPage,

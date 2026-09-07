@@ -1,42 +1,27 @@
 /**
- * Seki Monitor Wrapper — Puente entre el plugin system y el componente existente.
+ * Seki Monitor Wrapper — Bridge between the plugin system and the existing component.
  *
- * Este wrapper:
- * 1. Obtiene el token via el plugin (useSekiToken)
- * 2. Lo sincroniza con el storage legacy (releasehub_settings.sekiToken)
- *    para que el componente existente SekiPipelineMonitor funcione sin cambios
- * 3. Renderiza SekiPipelineMonitor
- * 4. Extrae deploy URLs del pipeline data y registra health endpoints via pluginAPI
+ * This wrapper:
+ * 1. Gets the token via the plugin (useSekiToken)
+ * 2. Renders staging + production side-by-side in a single slot
+ * 3. Extracts deploy URLs from pipeline data and registers health endpoints via pluginAPI
+ * 4. Provides a refresh action
  *
- * Fase de cleanup: eliminar la sincronización legacy y actualizar el componente
- * para leer directamente del storage del plugin.
+ * Notifications are emitted by the plugin via the shared sendSystemNotification.
+ * The app decides whether to show them via the global systemNotificationsEnabled setting.
  */
 
-import { useEffect, useRef } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { SekiPipelineMonitor } from '@/plugins/pipeline/seki/components'
-import { sekiAdapter } from '@/plugins/pipeline/seki/adapter'
-import { extractRoutes } from '@/plugins/pipeline/seki/utils'
-import type { SekiPipelineEvent } from '@/plugins/pipeline/seki/types'
+import { useEffect, useRef, useState } from 'react'
+import { RefreshCw } from 'lucide-react'
+import { SekiPipelineMonitorData } from './components'
+import { extractRoutes } from './utils'
+import type { SekiPipelineEvent } from './types'
 import { useSekiToken } from './token'
+import { useSekiPipelinesByEnv } from './hooks/useSekiPipelinesByEnv'
 import { pluginAPI } from '../registry'
 import type { RepoPluginProps } from '../types'
 
-const LEGACY_SETTINGS_KEY = 'releasehub_settings'
-
-/** Sincroniza el token del plugin con el storage legacy */
-function syncLegacyToken(token: string): void {
-	try {
-		const raw = localStorage.getItem(LEGACY_SETTINGS_KEY)
-		const settings = raw ? JSON.parse(raw) : {}
-		settings.sekiToken = token
-		localStorage.setItem(LEGACY_SETTINGS_KEY, JSON.stringify(settings))
-	} catch {
-		// no crítico
-	}
-}
-
-/** Detecta ambiente basado en URL o refType */
+/** Detects environment based on URL or refType */
 function detectEnvironment(url: string, isTag: boolean): 'staging' | 'production' {
 	if (isTag) return 'production'
 	if (url.includes('-stag.') || url.includes('staging') || url.includes('.stag.')) return 'staging'
@@ -44,7 +29,7 @@ function detectEnvironment(url: string, isTag: boolean): 'staging' | 'production
 	return 'staging'
 }
 
-/** Extrae nombre del servicio de la URL */
+/** Extracts service name from URL */
 function extractServiceName(url: string): string {
 	try {
 		const urlObj = new URL(url)
@@ -64,28 +49,16 @@ function extractServiceName(url: string): string {
 export function SekiPluginMonitor({ org, repo }: RepoPluginProps) {
 	const { data: tokenData } = useSekiToken()
 	const registeredRef = useRef<Set<string>>(new Set())
+	const [isRefreshing, setIsRefreshing] = useState(false)
 
-	// Sincronizar token con storage legacy para que SekiPipelineMonitor funcione
-	useEffect(() => {
-		if (tokenData?.token) {
-			syncLegacyToken(tokenData.token)
-		}
-	}, [tokenData?.token])
-
-	// Fetch pipeline data para extraer health endpoints (paralelo al componente existente)
-	const { data: pipelineData } = useQuery({
-		queryKey: ['plugin:seki:pipeline-health', org, repo],
-		queryFn: async () => {
-			if (!tokenData?.token) return null
-			syncLegacyToken(tokenData.token)
-			return sekiAdapter.fetchByEnvironment(org, repo)
-		},
+	// Fetch pipeline data via the shared hook (unified query key + smart polling)
+	const { data: pipelineData, refetch } = useSekiPipelinesByEnv({
+		org,
+		repo,
 		enabled: !!tokenData?.token,
-		staleTime: 30_000,
-		refetchInterval: 30_000,
 	})
 
-	// Registrar health endpoints via pluginAPI (desacoplado de /health)
+	// Register health endpoints via pluginAPI (decoupled from /health)
 	useEffect(() => {
 		if (!pipelineData) return
 
@@ -120,8 +93,44 @@ export function SekiPluginMonitor({ org, repo }: RepoPluginProps) {
 		}
 	}, [pipelineData, org, repo])
 
-	// No hay token → null silencioso
-	if (!tokenData?.token) return null
+	const handleRefresh = async () => {
+		setIsRefreshing(true)
+		await refetch()
+		setIsRefreshing(false)
+	}
 
-	return <SekiPipelineMonitor org={org} repo={repo} />
+	// No token or no data → silent null
+	if (!tokenData?.token) return null
+	if (!pipelineData) return null
+	if (!pipelineData.staging && !pipelineData.production) return null
+
+	// Side-by-side: staging | production with spacing (no divider)
+	return (
+		<div className="space-y-3">
+			<div className="flex justify-end items-center gap-1">
+				<button
+					type="button"
+					onClick={handleRefresh}
+					disabled={isRefreshing}
+					className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-md hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none disabled:opacity-50"
+					aria-label="Refrescar pipeline"
+				>
+					<RefreshCw className={`w-3 h-3 ${isRefreshing ? 'animate-spin' : ''}`} />
+					Refrescar
+				</button>
+			</div>
+			<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+				{pipelineData.staging && (
+					<SekiPipelineMonitorData
+						data={{ staging: pipelineData.staging, production: null }}
+					/>
+				)}
+				{pipelineData.production && (
+					<SekiPipelineMonitorData
+						data={{ staging: null, production: pipelineData.production }}
+					/>
+				)}
+			</div>
+		</div>
+	)
 }

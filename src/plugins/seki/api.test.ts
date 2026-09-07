@@ -1,10 +1,10 @@
 import { describe, it, expect, vi } from 'vitest'
-import { fetchPipelinesByEnvironment, apiSeki } from './seki'
+import { fetchPipelinesByEnvironment, apiSeki } from './api'
 
-vi.mock('@/utils/sekiToken', () => ({ getSekiToken: vi.fn() }))
+vi.mock('./tokenStorage', () => ({ getSekiToken: vi.fn() }))
 
 describe('api/seki', () => {
-  it('fetchPipelinesByEnvironment retorna pipelines por ambiente', async () => {
+  it('fetchPipelinesByEnvironment returns pipelines by environment', async () => {
     const mockP = { staging: null, production: null }
     const spy = vi.spyOn(apiSeki, 'get').mockResolvedValue({ data: mockP })
 

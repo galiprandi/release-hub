@@ -1,20 +1,20 @@
 import { useCallback, useEffect, useState, useRef } from 'react';
-import { extractRoutes } from '@/plugins/pipeline/seki/utils';
-import type { SekiPipelineEvent } from '@/plugins/pipeline/seki/types';
+import { extractRoutes } from '../utils';
+import type { SekiPipelineEvent } from '../types';
 
 const HEALTH_STORAGE_KEY = 'seki:health:endpoints:v1';
-const HEALTH_CHECK_TIMEOUT = 5000; // 5 segundos
+const HEALTH_CHECK_TIMEOUT = 5000; // 5 seconds
 
 export type Environment = 'staging' | 'production';
 
 export interface HealthEndpoint {
   id: string; // product:service:env format
   product: string; // org/repo
-  service: string; // nombre del servicio (ej: stock-control, users)
+  service: string; // service name (e.g. stock-control, users)
   url: string;
   environment: Environment;
   lastChecked: string;
-  isHealthy: boolean | null; // null = no verificado aún
+  isHealthy: boolean | null; // null = not checked yet
   responseTime?: number;
   error?: string;
   details?: string; // response body from health endpoint
@@ -47,7 +47,7 @@ function saveEndpoints(endpoints: HealthEndpoint[]) {
 }
 
 function extractServiceName(url: string): string {
-  // Extraer nombre del servicio de URLs tipo:
+  // Extract service name from URLs like:
   // https://seki-stag.example.corp/my-product/api/stock-control
   // https://seki-stag.example.corp/my-product/api/
   // https://my-product-bff-api-staging.example.com (root path -> /)
@@ -56,27 +56,27 @@ function extractServiceName(url: string): string {
     const urlObj = new URL(url);
     const pathParts = urlObj.pathname.split('/').filter(Boolean);
 
-    // Si es URL de seki (tiene /api/ en el path)
+    // If it's a Seki URL (has /api/ in the path)
     if (pathParts.includes('api')) {
       const apiIndex = pathParts.indexOf('api');
-      // Si hay algo después de /api/ (ej: /api/stock-control)
+      // If there's something after /api/ (e.g. /api/stock-control)
       if (pathParts[apiIndex + 1]) {
         return pathParts[apiIndex + 1];
       }
-      // Si /api/ está al final (ej: /my-product/api/)
-      // usar el segmento anterior (el nombre del repo)
+      // If /api/ is at the end (e.g. /my-product/api/)
+      // use the previous segment (the repo name)
       if (apiIndex > 0) {
         return pathParts[apiIndex - 1];
       }
     }
 
-    // Si hay path parts, usar el último
+    // If there are path parts, use the last one
     if (pathParts.length > 0) {
       return pathParts[pathParts.length - 1];
     }
 
-    // Si no hay path (URL termina en /), es una ruta root
-    // Mostrar "/" en lugar de extraer del hostname
+    // If no path (URL ends in /), it's a root route
+    // Show "/" instead of extracting from hostname
     return '/';
   } catch {
     return 'unknown';
@@ -84,19 +84,19 @@ function extractServiceName(url: string): string {
 }
 
 function detectEnvironment(url: string): Environment {
-  // Detectar environment basado en la URL
+  // Detect environment based on the URL
   if (url.includes('-stag.') || url.includes('staging') || url.includes('.stag.')) {
     return 'staging';
   }
-  // URLs internas de cluster sin "stag" se consideran del environment actual
-  // Por defecto asumimos staging para URLs de seki-stag
+  // Internal cluster URLs without "stag" are considered the current environment
+  // Default to staging for seki-stag URLs
   if (url.includes('seki-stag')) {
     return 'staging';
   }
   if (url.includes('seki-prod') || url.includes('prod.')) {
     return 'production';
   }
-  // Default a staging si no se puede determinar
+  // Default to staging if it cannot be determined
   return 'staging';
 }
 
@@ -104,8 +104,8 @@ async function checkHealth(url: string): Promise<{ isHealthy: boolean; responseT
   const startTime = performance.now();
 
   try {
-    // Usar el proxy local para evitar CORS en desarrollo
-    // El proxy está configurado en vite.config.ts
+    // Use the local proxy to avoid CORS in development
+    // The proxy is configured in vite.config.ts
     const isDev = typeof window !== 'undefined' && window.location.hostname === 'localhost';
     const proxyUrl = isDev
       ? `/health-proxy?url=${encodeURIComponent(url)}`
@@ -121,11 +121,11 @@ async function checkHealth(url: string): Promise<{ isHealthy: boolean; responseT
 
     clearTimeout(timeoutId);
 
-    // Para el proxy, verificamos el status code de la respuesta
+    // For the proxy, check the response status code
     const isHealthy = response.status >= 200 && response.status < 300;
     const responseTime = Math.round(performance.now() - startTime);
 
-    // Capturar el cuerpo de la respuesta para obtener más detalles (siempre)
+    // Capture the response body for more details (always)
     let details: string | undefined;
     try {
       const text = await response.text();
@@ -133,7 +133,7 @@ async function checkHealth(url: string): Promise<{ isHealthy: boolean; responseT
         details = text;
       }
     } catch {
-      // Si no podemos leer el cuerpo, continuar sin detalles
+      // If we can't read the body, continue without details
     }
 
     if (!response.ok) {
@@ -166,14 +166,14 @@ export function useHealthMonitor() {
     endpointsRef.current = endpoints;
   }, [endpoints]);
 
-  // Persistir cambios
+  // Persist changes
   useEffect(() => {
     saveEndpoints(endpoints);
   }, [endpoints]);
 
-  // Extraer endpoints de eventos de pipeline
+  // Extract endpoints from pipeline events
   const extractEndpointsFromEvents = useCallback((product: string, events: SekiPipelineEvent[], environment?: Environment) => {
-    // extractRoutes ya filtra solo URLs externas accesibles desde el navegador
+    // extractRoutes already filters only external URLs accessible from the browser
     const urls = extractRoutes(events);
 
     if (urls.length === 0) return;
@@ -186,7 +186,7 @@ export function useHealthMonitor() {
         const env = environment || detectEnvironment(url);
         const id = `${product}:${service}:${env}`;
 
-        // Evitar duplicados
+        // Avoid duplicates
         const exists = newEndpoints.some((ep) => ep.id === id);
         if (!exists) {
           newEndpoints.push({
@@ -196,7 +196,7 @@ export function useHealthMonitor() {
             url,
             environment: env,
             lastChecked: new Date().toISOString(),
-            isHealthy: null, // Pendiente de verificación
+            isHealthy: null, // Pending verification
           });
         }
       }
@@ -205,11 +205,11 @@ export function useHealthMonitor() {
     });
   }, []);
 
-  // Verificar health de un endpoint específico
+  // Check health of a specific endpoint
   const checkEndpoint = useCallback(async (id: string) => {
-    if (checkingRef.current.has(id)) return; // Evitar checks concurrentes
+    if (checkingRef.current.has(id)) return; // Avoid concurrent checks
 
-    // Usar ref para evitar dependencia en endpoints
+    // Use ref to avoid dependency on endpoints
     const endpoint = endpointsRef.current.find((ep) => ep.id === id);
     if (!endpoint) return;
 
@@ -237,12 +237,12 @@ export function useHealthMonitor() {
     }
   }, []);
 
-  // Verificar todos los endpoints
+  // Check all endpoints
   const checkAllEndpoints = useCallback(async () => {
     if (isChecking) return;
     setIsChecking(true);
 
-    // Usar ref para evitar dependencia en endpoints
+    // Use ref to avoid dependency on endpoints
     const checkPromises = endpointsRef.current.map(async (ep) => {
       await checkEndpoint(ep.id);
     });
@@ -251,9 +251,9 @@ export function useHealthMonitor() {
     setIsChecking(false);
   }, [checkEndpoint, isChecking]);
 
-  // Verificar endpoints de un producto específico
+  // Check endpoints of a specific product
   const checkProductEndpoints = useCallback(async (product: string) => {
-    // Usar ref para evitar dependencia en endpoints
+    // Use ref to avoid dependency on endpoints
     const productEndpoints = endpointsRef.current.filter((ep) => ep.product === product);
 
     for (const ep of productEndpoints) {
@@ -261,27 +261,27 @@ export function useHealthMonitor() {
     }
   }, [checkEndpoint]);
 
-  // Eliminar endpoints de un producto (cuando se quita de favoritos)
+  // Remove endpoints of a product (when removed from favorites)
   const removeProductEndpoints = useCallback((product: string) => {
     setEndpoints((prev) => prev.filter((ep) => ep.product !== product));
   }, []);
 
-  // Eliminar un endpoint específico
+  // Remove a specific endpoint
   const removeEndpoint = useCallback((id: string) => {
     setEndpoints((prev) => prev.filter((ep) => ep.id !== id));
   }, []);
 
-  // Obtener endpoints por ambiente
+  // Get endpoints by environment
   const getEndpointsByEnvironment = useCallback((env: Environment) => {
     return endpoints.filter((ep) => ep.environment === env);
   }, [endpoints]);
 
-  // Obtener endpoints por producto
+  // Get endpoints by product
   const getEndpointsByProduct = useCallback((product: string) => {
     return endpoints.filter((ep) => ep.product === product);
   }, [endpoints]);
 
-  // Contar saludables
+  // Count healthy endpoints
   const healthyCount = endpoints.filter((ep) => ep.isHealthy === true).length;
   const unhealthyCount = endpoints.filter((ep) => ep.isHealthy === false).length;
   const pendingCount = endpoints.filter((ep) => ep.isHealthy === null).length;

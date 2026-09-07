@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { useEffect, useState, useMemo, useCallback } from 'react';
 import { Activity, ExternalLink, Box, HelpCircle, CheckCircle2, XCircle, Circle, Layers, Globe, FlaskConical, AlertTriangle, ArrowDownWideNarrow, Clock, RefreshCw } from 'lucide-react';
-import { useHealthMonitor } from '@/plugins/pipeline/seki/hooks/useHealthMonitor';
+import { useHealthMonitor } from '@/plugins/seki/hooks/useHealthMonitor';
 import { useUserCollections } from '@/hooks/useUserCollections';
 import { DeleteConfirmDialog } from '@/components/shared/DeleteConfirmDialog';
 import { Table } from '@/components/ui/Table';

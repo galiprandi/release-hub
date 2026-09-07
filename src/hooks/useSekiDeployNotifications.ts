@@ -1,16 +1,20 @@
 /**
  * useSekiDeployNotifications
- * Observa el cache de React Query para queries de Seki pipelines
- * y dispara notificaciones nativas del navegador + sonido cuando
- * un despliegue comienza o finaliza.
+ * Observes the React Query cache for Seki pipeline queries and fires
+ * system notifications when a deployment starts or ends.
  *
- * No duplica network calls: se suscribe al query cache existente.
+ * The app's global systemNotificationsEnabled setting controls whether
+ * notifications are actually shown. This hook always emits; the shared
+ * sendSystemNotification decides whether to display them.
+ *
+ * Does not duplicate network calls: subscribes to the existing query cache.
  */
 
 import { useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import type { SekiPipelinesByEnv } from '@/plugins/pipeline/seki/adapter'
-import type { SekiPipelineState } from '@/plugins/pipeline/seki/types'
+import type { SekiPipelinesByEnv } from '@/plugins/seki/adapter'
+import type { SekiPipelineState } from '@/plugins/seki/types'
+import { sendSystemNotification } from '@/plugins/notifications'
 
 const ACTIVE_STATES: SekiPipelineState[] = ['STARTED', 'RUNNING']
 const TERMINAL_STATES: SekiPipelineState[] = ['COMPLETED', 'SUCCESS', 'FAILED', 'CANCELLED']
@@ -21,15 +25,12 @@ interface RepoEnvState {
 }
 
 interface UseSekiDeployNotificationsOptions {
-	/** Lista de repos en formato "org/repo" a monitorear */
+	/** Repos in "org/repo" format to monitor */
 	repos: string[]
-	/** Habilitar/deshabilitar notificaciones */
-	enabled: boolean
 }
 
 export function useSekiDeployNotifications({
 	repos,
-	enabled,
 }: UseSekiDeployNotificationsOptions) {
 	const queryClient = useQueryClient()
 	const reposRef = useRef(repos)
@@ -37,10 +38,9 @@ export function useSekiDeployNotifications({
 	const prevStatesRef = useRef<Map<string, RepoEnvState>>(new Map())
 
 	useEffect(() => {
-		if (!enabled) return
 		if (typeof window === 'undefined' || !('Notification' in window)) return
 
-		// Solicitar permiso si no fue concedido ni denegado
+		// Request permission if not yet granted or denied
 		if (Notification.permission === 'default') {
 			Notification.requestPermission().catch(() => {})
 		}
@@ -48,11 +48,11 @@ export function useSekiDeployNotifications({
 		const unsubscribe = queryClient
 			.getQueryCache()
 			.subscribe((event) => {
-				// Solo reaccionar a updates de data
+				// Only react to data updates
 				if (event.type !== 'updated') return
 
 				const queryKey = event.query.queryKey as readonly unknown[]
-				if (queryKey[0] !== 'seki-pipelines-env') return
+				if (queryKey[0] !== 'plugin:seki:pipeline') return
 
 				const org = queryKey[1] as string | undefined
 				const repo = queryKey[2] as string | undefined
@@ -69,7 +69,7 @@ export function useSekiDeployNotifications({
 
 				const prev = prevStatesRef.current.get(fullName)
 
-				// Primera observación: inicializar sin disparar notificaciones
+				// First observation: initialize without firing notifications
 				if (!prev) {
 					prevStatesRef.current.set(fullName, {
 						staging: currentStaging,
@@ -130,11 +130,12 @@ export function useSekiDeployNotifications({
 					const icon = t.type === 'started' ? '🚀' : t.type === 'completed' ? '✅' : '❌'
 					const action =
 						t.type === 'started' ? 'inició' : t.type === 'completed' ? 'completó' : 'falló'
-					fireNotification(`${fullName} — ${envLabel} ${action}`, icon)
-					playSound(t.type === 'failed')
+					const isError = t.type === 'failed'
+					const url = `${window.location.origin}/github/${fullName}`
+					sendSystemNotification(`${fullName} — ${envLabel} ${action}`, icon, isError, url).catch(() => {})
 				}
 
-				// Actualizar estado anterior
+				// Update previous state
 				prevStatesRef.current.set(fullName, {
 					staging: currentStaging,
 					production: currentProd,
@@ -144,66 +145,5 @@ export function useSekiDeployNotifications({
 		return () => {
 			unsubscribe()
 		}
-	}, [queryClient, enabled])
-}
-
-function fireNotification(title: string, body: string) {
-	if (Notification.permission === 'granted') {
-		try {
-			new Notification(title, {
-				body,
-				icon: '/favicon.ico',
-				tag: title,
-			})
-		} catch {
-			// Notification API puede fallar en algunos contextos
-		}
-	}
-}
-
-let audioCtx: AudioContext | null = null
-
-/**
- * Dispara una notificación de prueba + sonido.
- * Útil para verificar permisos y audio desde Settings.
- */
-export function testSekiNotification() {
-	fireNotification('ReleaseHub — Notificación de prueba', '🔔 Las notificaciones funcionan correctamente')
-	playSound(false)
-}
-
-function playSound(isError: boolean = false) {
-	try {
-		if (!audioCtx) {
-			audioCtx = new AudioContext()
-		}
-		if (audioCtx.state === 'suspended') {
-			audioCtx.resume()
-		}
-
-		const osc = audioCtx.createOscillator()
-		const gain = audioCtx.createGain()
-		osc.connect(gain)
-		gain.connect(audioCtx.destination)
-
-		if (isError) {
-			// Doble beep descendente para error
-			osc.frequency.setValueAtTime(660, audioCtx.currentTime)
-			osc.frequency.setValueAtTime(440, audioCtx.currentTime + 0.15)
-			gain.gain.setValueAtTime(0.3, audioCtx.currentTime)
-			gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4)
-			osc.start()
-			osc.stop(audioCtx.currentTime + 0.4)
-		} else {
-			// Beep simple ascendente
-			osc.frequency.setValueAtTime(660, audioCtx.currentTime)
-			osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15)
-			gain.gain.setValueAtTime(0.25, audioCtx.currentTime)
-			gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3)
-			osc.start()
-			osc.stop(audioCtx.currentTime + 0.3)
-		}
-	} catch {
-		// AudioContext puede no estar disponible
-	}
+	}, [queryClient])
 }

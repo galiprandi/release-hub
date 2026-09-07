@@ -95,7 +95,7 @@ EVIDENCIA: "<línea exacta del log>"
 CAUSA: <por qué pasó, en una frase>
 ACCION: <comando kubectl/docker/helm concreto para debug o fix, con namespace y selector del log>`
 
-/** Fallback sin IA: extrae info básica del errorMarkdown con regex */
+/** Fallback without AI: extracts basic info from errorMarkdown with regex */
 function extractFallback(errorMarkdown?: string): { diagnosis: string | null; command: string | null } {
 	if (!errorMarkdown) return { diagnosis: null, command: null }
 
@@ -254,7 +254,7 @@ function useLogExplain(errorMarkdown: string | undefined, aiAvailable: boolean) 
 	}
 }
 
-// === Jira filter: ignorar validación de Jira (WARN conocido, no bloqueante) ===
+// === Jira filter: ignore Jira validation (known WARN, non-blocking) ===
 
 const JIRA_IGNORED_IDS = ['JIRA_validation_jira', 'CR_CGT_compliance']
 

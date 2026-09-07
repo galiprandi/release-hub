@@ -27,7 +27,7 @@ function usePluginAvailability(plugin: Plugin) {
 	})
 }
 
-/** Componente interno: renderiza un plugin si está disponible */
+/** Internal component: renders a plugin if available */
 function PluginRenderer({ plugin, props }: { plugin: Plugin; props: unknown }) {
 	const { data: available, isLoading } = usePluginAvailability(plugin)
 
@@ -35,7 +35,7 @@ function PluginRenderer({ plugin, props }: { plugin: Plugin; props: unknown }) {
 	if (isLoading || available === undefined) return null
 
 	if (available === false) {
-		console.warn(`[Plugin] ${plugin.id} no disponible`)
+		console.warn(`[Plugin] ${plugin.id} not available`)
 		return null
 	}
 

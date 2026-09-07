@@ -1,15 +1,15 @@
 /**
- * Seki Token — Adquisición, cache y validación autocontenida.
+ * Seki Token — Self-contained acquisition, cache, and validation.
  *
- * Flujo:
- * 1. Lee token de localStorage (plugin:seki:token)
- * 2. Valida formato JWT (3 partes) y expiración (exp)
- * 3. Si válido: lo usa sin ejecutar CLI
- * 4. Si expirado o ausente: ejecuta `seki auth get --token-only`
- * 5. Persiste en localStorage para próximo inicio
- * 6. Cachea en React Query por el tiempo de vida del token
+ * Flow:
+ * 1. Read token from localStorage (plugin:seki:token)
+ * 2. Validate JWT format (3 parts) and expiration (exp)
+ * 3. If valid: use it without running the CLI
+ * 4. If expired or missing: run `seki auth get --token-only`
+ * 5. Persist to localStorage for next startup
+ * 6. Cache in React Query for the token's lifetime
  *
- * Sin errores visibles: si todo falla, retorna null.
+ * Silent failures: if everything fails, returns null.
  */
 
 import { useQuery } from '@tanstack/react-query'
@@ -22,7 +22,7 @@ interface StoredToken {
 	exp: number // unix seconds
 }
 
-/** Decodifica el payload de un JWT y extrae exp */
+/** Decodes a JWT payload and extracts exp */
 function decodeJwtExp(token: string): number | null {
 	try {
 		const parts = token.split('.')
@@ -36,14 +36,14 @@ function decodeJwtExp(token: string): number | null {
 	}
 }
 
-/** Valida que un token tenga formato JWT y no esté expirado */
+/** Validates that a token has JWT format and is not expired */
 function isValidToken(token: string): boolean {
 	const exp = decodeJwtExp(token)
 	if (!exp) return false
 	return exp * 1000 > Date.now()
 }
 
-/** Lee token de localStorage */
+/** Reads token from localStorage */
 function readStoredToken(): StoredToken | null {
 	try {
 		const raw = localStorage.getItem(STORAGE_KEY)
@@ -56,16 +56,16 @@ function readStoredToken(): StoredToken | null {
 	}
 }
 
-/** Persiste token en localStorage */
+/** Persists token to localStorage */
 function writeStoredToken(token: string, exp: number): void {
 	try {
 		localStorage.setItem(STORAGE_KEY, JSON.stringify({ token, exp }))
 	} catch {
-		// storage lleno o no disponible, no es crítico
+		// storage full or unavailable, non-critical
 	}
 }
 
-/** Ejecuta seki auth get --token-only y valida el resultado */
+/** Runs seki auth get --token-only and validates the result */
 async function fetchSekiToken(): Promise<StoredToken | null> {
 	try {
 		const result = await runCommand([
@@ -88,33 +88,33 @@ async function fetchSekiToken(): Promise<StoredToken | null> {
 }
 
 /**
- * Hook autocontenido: obtiene y cachea el token de Seki.
- * - Lee de localStorage primero (sin CLI)
- * - Si expirado o ausente: ejecuta CLI
- * - Cachea en React Query por tiempo de vida del token
- * - Retorna null si todo falla (silencioso)
+ * Self-contained hook: acquires and caches the Seki token.
+ * - Reads from localStorage first (no CLI)
+ * - If expired or missing: runs CLI
+ * - Caches in React Query for the token's lifetime
+ * - Returns null if everything fails (silent)
  */
 export function useSekiToken() {
 	return useQuery<StoredToken | null>({
 		queryKey: ['plugin:seki:token'],
 		queryFn: async () => {
-			// 1. Intentar leer de localStorage
+			// 1. Try reading from localStorage
 			const stored = readStoredToken()
 			if (stored && isValidToken(stored.token)) {
 				return stored
 			}
 
-			// 2. Si no válido, ejecutar CLI
+			// 2. If not valid, run CLI
 			return fetchSekiToken()
 		},
-		staleTime: 30_000, // revalidar cada 30s; el token se valida internamente
-		gcTime: Infinity, // mantener cache en memoria
+		staleTime: 30_000, // revalidate every 30s; token is validated internally
+		gcTime: Infinity, // keep cache in memory
 		retry: 1,
 		refetchOnWindowFocus: false,
 	})
 }
 
-/** Verifica si el token de Seki está disponible (sin montar componente) */
+/** Checks if the Seki token is available (without mounting a component) */
 export async function checkSekiTokenAvailable(): Promise<boolean> {
 	const stored = readStoredToken()
 	if (stored && isValidToken(stored.token)) return true
@@ -123,7 +123,7 @@ export async function checkSekiTokenAvailable(): Promise<boolean> {
 	return fetched !== null
 }
 
-/** Retorna el token actual (para uso en adapters) */
+/** Returns the current token (for use in adapters) */
 export function getSekiPluginToken(): string | null {
 	const stored = readStoredToken()
 	if (stored && isValidToken(stored.token)) return stored.token

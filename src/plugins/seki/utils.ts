@@ -1,6 +1,6 @@
 /**
  * Seki Pipeline Utils
- * Funciones de extracción y status para el módulo Seki.
+ * Extraction and status functions for the Seki module.
  */
 
 import type { SekiPipelineEvent, SekiPipelineState } from './types'
@@ -8,7 +8,7 @@ import type { SekiPipelineEvent, SekiPipelineState } from './types'
 const ROUTE_REGEX = /(https?:\/\/[^\s<>"')]+)/gi
 
 /**
- * Limpia una URL extraída de markdown, removiendo tags HTML y caracteres no deseados
+ * Cleans a URL extracted from markdown, removing HTML tags and unwanted characters
  */
 const cleanUrl = (url: string): string => {
 	return url
@@ -97,9 +97,9 @@ export function getPipelineStatusInfo(
 		errorDetail: failedEvent?.markdown,
 	}
 
-	// Filtrar subevents de Jira/CGT igual que filterStage.
-	// Para events top-level, recalcular su estado si sus subevents filtrados
-	// no tienen WARN/FAIL (el event-level puede heredar WARN de Jira filtrado).
+	// Filter Jira/CGT subevents like filterStage.
+	// For top-level events, recalculate their state if their filtered subevents
+	// have no WARN/FAIL (the event-level may inherit WARN from filtered Jira).
 	const filteredTopEvents = events.map((e) => {
 		const filteredSubs = (e.subevents || []).filter((s) => {
 			const sid = s.id || ''
@@ -112,7 +112,7 @@ export function getPipelineStatusInfo(
 		const subsAllIdle = filteredSubs.length > 0 && filteredSubs.every((s) => s.state === 'IDLE')
 		const subsAllCompleted = filteredSubs.length > 0 && filteredSubs.every((s) => ['SUCCESS', 'COMPLETED'].includes(s.state))
 
-		// Solo recalcular si el event tiene estado WARN pero los subevents filtrados no
+		// Only recalculate if the event has WARN state but filtered subevents do not
 		let recalculatedState = e.state
 		if (e.state === 'WARN' && !subsHaveFail && !subsHaveWarn) {
 			if (subsHaveRunning) recalculatedState = 'RUNNING'

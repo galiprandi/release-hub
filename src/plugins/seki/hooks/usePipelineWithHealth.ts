@@ -9,9 +9,9 @@ interface UsePipelineWithHealthOptions {
 }
 
 /**
- * Hook que combina el fetching de pipeline Seki (ambos ambientes)
- * con la extracción automática de endpoints de salud.
- * Usa el endpoint /pipelines/latest-by-environment.
+ * Hook that combines Seki pipeline fetching (both environments)
+ * with automatic health endpoint extraction.
+ * Uses the /pipelines/latest-by-environment endpoint.
  */
 export function usePipelineWithHealth({
   product,

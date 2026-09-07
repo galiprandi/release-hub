@@ -1,8 +1,8 @@
 /**
  * useSekiPipelinesByEnv Hook
- * Hook para fetchar pipeline data de Seki para ambos ambientes
- * (staging + production) en una sola llamada.
- * Sin detección de provider: si no hay token, no fetchea.
+ * Hook to fetch Seki pipeline data for both environments
+ * (staging + production) in a single call.
+ * No provider detection: if there is no token, it does not fetch.
  */
 
 import { useQuery } from '@tanstack/react-query'
@@ -41,7 +41,7 @@ export function useSekiPipelinesByEnv({
 	const hasToken = sekiAdapter.hasToken()
 
 	const { data, isLoading, isFetching, error, refetch } = useQuery({
-		queryKey: ['seki-pipelines-env', org, repo],
+		queryKey: ['plugin:seki:pipeline', org, repo],
 		queryFn: async () => {
 			const result = await sekiAdapter.fetchByEnvironment(org, repo)
 

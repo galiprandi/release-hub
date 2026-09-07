@@ -1,14 +1,14 @@
 /**
  * Seki Pipeline Adapter
- * Transforma datos de la API Seki al formato SekiPipelineData.
- * Usa el endpoint /pipelines/latest-by-environment que devuelve
- * staging + production en una sola llamada.
+ * Transforms Seki API data into the SekiPipelineData format.
+ * Uses the /pipelines/latest-by-environment endpoint which returns
+ * staging + production in a single call.
  */
 
 import type { SekiPipelineData, SekiPipelineEvent, SekiPipelineState, SekiStage } from './types'
-import type { PipelineStatusResponse, SubEvent, Event as SekiEvent } from '@/api/seki.type'
-import { fetchPipelinesByEnvironment } from '@/api/seki'
-import { hasSekiToken } from '@/utils/sekiToken'
+import type { PipelineStatusResponse, SubEvent, Event as SekiEvent } from './api.type'
+import { fetchPipelinesByEnvironment } from './api'
+import { hasSekiToken } from './tokenStorage'
 
 /**
  * Map Seki state to SekiPipelineState
@@ -121,9 +121,9 @@ function buildStages(events: SekiEvent[]): SekiStage[] {
 		const subevents: SekiPipelineEvent[] = (event.subevents || []).map(mapSubEvent)
 		const eventState = mapSekiState(event.state)
 
-		// Usar el estado del event de Seki como fuente primaria.
-		// Solo refinar con subevents si el event está COMPLETED (puede haber
-		// subevents FAILED/WARN que el event-level no reflejó).
+		// Use the Seki event state as the primary source.
+		// Only refine with subevents if the event is COMPLETED (there may be
+		// FAILED/WARN subevents that the event-level did not reflect).
 		const hasFail = subevents.some((s) => s.state === 'FAILED')
 		const hasWarn = subevents.some((s) => s.state === 'WARN')
 		const hasRunning = subevents.some((s) => s.state === 'RUNNING' || s.state === 'STARTED')
@@ -186,7 +186,7 @@ export function transformSekiData(data: PipelineStatusResponse): SekiPipelineDat
 	const ref = isTag && data.git.ref ? data.git.ref : data.git.commit.slice(0, 7)
 	const state = mapSekiState(data.state)
 
-	// completedAt: usar el updated_at del último evento si hay events
+	// completedAt: use the updated_at of the last event if there are events
 	let completedAt: string | undefined
 	if (data.events?.length > 0) {
 		const lastEvent = data.events[data.events.length - 1]

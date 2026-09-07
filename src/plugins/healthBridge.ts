@@ -1,12 +1,10 @@
 /**
  * Health Endpoint Bridge
  *
- * Permite que plugins registren health endpoints sin acoplamiento directo
- * con useHealthMonitor. Escribe en el mismo localStorage key que usa
- * useHealthMonitor y dispatcha un custom event para que la health page
- * se re-renderice y pick up los nuevos endpoints.
- *
- * No modifica useHealthMonitor (prohibido por AGENTS.md regla #5).
+ * Allows plugins to register health endpoints without direct coupling
+ * with useHealthMonitor. Writes to the same localStorage key that
+ * useHealthMonitor uses and dispatches a custom event so the health page
+ * re-renders and picks up the new endpoints.
  */
 
 import { useState, useEffect } from 'react'
@@ -51,14 +49,14 @@ function writeStoredEndpoints(endpoints: HealthEndpoint[]): void {
 			JSON.stringify({ endpoints, version: 1 }),
 		)
 	} catch {
-		// storage lleno o no disponible
+		// storage full or unavailable
 	}
 }
 
 /**
- * Registra un health endpoint en localStorage (mismo formato que useHealthMonitor).
- * Dispatcha un custom event para que la health page se re-renderice.
- * Evita duplicados por id.
+ * Registers a health endpoint in localStorage (same format as useHealthMonitor).
+ * Dispatches a custom event so the health page re-renders.
+ * Avoids duplicates by id.
  */
 export function registerHealthEndpoint(
 	registration: HealthEndpointRegistration,
@@ -81,14 +79,14 @@ export function registerHealthEndpoint(
 
 	writeStoredEndpoints([...existing, newEndpoint])
 
-	// Dispatch event para que la health page re-lea localStorage
+	// Dispatch event so the health page re-reads localStorage
 	window.dispatchEvent(new CustomEvent(HEALTH_EVENT))
 }
 
 /**
- * Hook para escuchar registros de health endpoints desde plugins.
- * Retorna un counter que incrementa cuando se registra un nuevo endpoint.
- * Usarlo como key para forzar re-render del contenido que usa useHealthMonitor.
+ * Hook to listen for health endpoint registrations from plugins.
+ * Returns a counter that increments when a new endpoint is registered.
+ * Use it as a key to force re-render of content that uses useHealthMonitor.
  */
 export function useHealthEndpointSync(): number {
 	const [syncCounter, setSyncCounter] = useState(0)

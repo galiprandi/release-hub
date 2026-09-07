@@ -9,15 +9,13 @@ import { queryKeys, applyCachePolicy } from '@/lib/queryKeys'
 const SETTINGS_KEY = 'releasehub_settings'
 
 export interface Settings {
-	sekiToken: string | null
 	discordWebhook: string | null
-	sekiNotificationsEnabled: boolean
+	systemNotificationsEnabled: boolean
 }
 
 const DEFAULT_SETTINGS: Settings = {
-	sekiToken: null,
 	discordWebhook: null,
-	sekiNotificationsEnabled: false,
+	systemNotificationsEnabled: true,
 }
 
 /**
@@ -45,18 +43,6 @@ function loadSettings(): Settings {
 			localStorage.setItem(SETTINGS_KEY, JSON.stringify(migratedSettings))
 			// Clean up old keys
 			oldDiscordKeys.forEach(key => localStorage.removeItem(key))
-			return migratedSettings
-		}
-
-		// Also migrate seki token if exists
-		const oldSekiToken = localStorage.getItem('seki_api_token')
-		if (oldSekiToken) {
-			const migratedSettings: Settings = {
-				...DEFAULT_SETTINGS,
-				sekiToken: oldSekiToken,
-			}
-			localStorage.setItem(SETTINGS_KEY, JSON.stringify(migratedSettings))
-			// Don't remove old key yet for backward compatibility
 			return migratedSettings
 		}
 
@@ -109,10 +95,6 @@ export function useSettings() {
 		mutation.mutate(newSettings)
 	}
 
-	const setSekiToken = (token: string | null) => {
-		updateSettings({ sekiToken: token })
-	}
-
 	const setDiscordWebhook = (webhook: string | null) => {
 		updateSettings({ discordWebhook: webhook })
 	}
@@ -127,7 +109,6 @@ export function useSettings() {
 		isError: query.isError,
 		error: query.error,
 		updateSettings,
-		setSekiToken,
 		setDiscordWebhook,
 		clearAll,
 		isUpdating: mutation.isPending,

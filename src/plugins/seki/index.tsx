@@ -1,12 +1,12 @@
 /**
- * Seki Plugin — Punto de entrada.
+ * Seki Plugin — Entry point.
  *
- * Autocontenido:
- * - isAvailable(): verifica si hay token válido de Seki (localStorage o CLI)
- * - render(): renderiza el monitor si está disponible, null si no
+ * Self-contained:
+ * - isAvailable(): checks if a valid Seki token exists (localStorage or CLI)
+ * - render(): renders the monitor if available, null otherwise
  *
- * El plugin se monta en el slot 'repo' posición 'header'.
- * El resto de la app no sabe que este plugin existe.
+ * The plugin mounts in the 'repo' slot at the 'header' position.
+ * The rest of the app does not know this plugin exists.
  */
 
 import type { Plugin, RepoPluginProps } from '../types'

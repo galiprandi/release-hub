@@ -1,20 +1,20 @@
 /**
  * Plugin System Types
  *
- * Cada plugin es autocontenido: maneja su propio ciclo de vida,
- * detección de disponibilidad, y render. El resto de la app no
- * sabe qué plugins existen ni cuáles están cargados.
+ * Each plugin is self-contained: it manages its own lifecycle,
+ * availability detection, and rendering. The rest of the app
+ * does not know which plugins exist or which are loaded.
  */
 
 import type { ReactNode } from 'react'
 
-/** Módulo/vista donde se monta el plugin */
+/** Module/view where the plugin mounts */
 export type PluginSlot = 'repo' | 'dashboard'
 
-/** Posición dentro del módulo: header (arriba) o footer (abajo) */
+/** Position within the module: header (top) or footer (bottom) */
 export type PluginPosition = 'header' | 'footer'
 
-/** Endpoint de salud que un plugin puede registrar para que el módulo /health testee */
+/** Health endpoint that a plugin can register for the /health module to test */
 export interface HealthEndpointRegistration {
 	product: string
 	service: string
@@ -23,43 +23,43 @@ export interface HealthEndpointRegistration {
 }
 
 /**
- * API que el sistema expone a los plugins.
- * Permite comunicación desacoplada entre plugins y módulos core.
+ * API that the system exposes to plugins.
+ * Enables decoupled communication between plugins and core modules.
  */
 export interface PluginAPI {
 	/**
-	 * Registra un endpoint de salud para que el módulo /health lo testee.
-	 * Si /health no está montado, es no-op (silencioso).
+	 * Registers a health endpoint for the /health module to test.
+	 * If /health is not mounted, this is a no-op (silent).
 	 */
 	registerHealthEndpoint: (endpoint: HealthEndpointRegistration) => void
 }
 
 /**
- * Interfaz que todo plugin debe implementar.
- * Cada plugin es una carpeta bajo src/plugins/<id>/ con un index.tsx
- * que exporta default un objeto que satisface esta interfaz.
+ * Interface that every plugin must implement.
+ * Each plugin is a folder under src/plugins/<id>/ with an index.tsx
+ * that default-exports an object satisfying this interface.
  */
 export interface Plugin<TProps = unknown> {
-	/** Identificador único del plugin (ej: "seki", "pulsar") */
+	/** Unique plugin identifier (e.g. "seki", "pulsar") */
 	id: string
-	/** Módulo/vista donde se monta */
+	/** Module/view where it mounts */
 	slot: PluginSlot
-	/** Posición dentro del módulo */
+	/** Position within the module */
 	position: PluginPosition
 	/**
-	 * Verifica si el plugin puede ejecutarse (token válido, CLI disponible, etc).
-	 * Se cachea con React Query para no ejecutarse en cada render.
-	 * Si retorna false, el plugin no se renderiza (console.warn + null).
+	 * Checks if the plugin can run (valid token, CLI available, etc).
+	 * Cached with React Query to avoid running on every render.
+	 * If it returns false, the plugin is not rendered (console.warn + null).
 	 */
 	isAvailable: () => Promise<boolean>
 	/**
-	 * Renderiza el componente del plugin si está disponible.
-	 * Recibe props del módulo donde se monta (ej: { org, repo }).
+	 * Renders the plugin component if available.
+	 * Receives props from the module where it mounts (e.g. { org, repo }).
 	 */
 	render: (props: TProps) => ReactNode
 }
 
-/** Props que recibe un plugin montado en el slot 'repo' */
+/** Props received by a plugin mounted in the 'repo' slot */
 export interface RepoPluginProps {
 	org: string
 	repo: string

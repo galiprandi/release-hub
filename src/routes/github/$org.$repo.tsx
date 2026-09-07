@@ -3,14 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import relativeTime from "dayjs/plugin/relativeTime";
 import "dayjs/locale/es";
-import { SekiPipelineMonitor } from "@/plugins/pipeline/seki/components";
 import { PulsarBuildMonitor } from "@/plugins/pipeline/pulsar/components";
 import { PluginSlot } from "@/plugins/PluginSlot";
 import { StageCommitsTable } from "@/github/components/StageCommitsTable";
 import { PromoteDialog } from "@/github/components/PromoteDialog";
 import { ForceRedeployDialog } from "@/github/components/ForceRedeployDialog";
 import { FreezeDialog } from "@/github/components/FreezeDialog";
-import { useSekiPipelinesByEnv } from "@/plugins/pipeline/seki/hooks/useSekiPipelinesByEnv";
+import { useSekiPipelinesByEnv } from "@/plugins/seki/hooks/useSekiPipelinesByEnv";
 import { usePulsarBuilds } from "@/plugins/pipeline/pulsar/hooks/usePulsarBuilds";
 import { pulsarAdapter } from "@/plugins/pipeline/pulsar/adapter";
 import { ProjectSelector } from "@/github/components/ProjectSelector";
@@ -157,10 +156,6 @@ function ProductIndex() {
 		>
 			<div className="space-y-4 mb-4">
 				<PulsarBuildMonitor
-					org={org}
-					repo={repo}
-				/>
-				<SekiPipelineMonitor
 					org={org}
 					repo={repo}
 				/>

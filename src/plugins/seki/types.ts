@@ -1,6 +1,6 @@
 /**
  * Seki Pipeline Types
- * Tipos específicos del módulo Seki. Sin abstracción multi-provider.
+ * Module-specific types for Seki. No multi-provider abstraction.
  */
 
 export type SekiPipelineState =
@@ -15,9 +15,9 @@ export type SekiPipelineState =
 
 export interface SekiPipelineEvent {
 	id: string
-	/** Nombre completo del evento (ej: "validation: jira") */
+	/** Full event name (e.g. "validation: jira") */
 	name?: string
-	/** Label corto para display (ej: "bff", "jira") */
+	/** Short label for display (e.g. "bff", "jira") */
 	label?: string
 	state: SekiPipelineState
 	startedAt?: string
@@ -25,11 +25,11 @@ export interface SekiPipelineEvent {
 	duration?: number
 	markdown?: string
 	subevents?: SekiPipelineEvent[]
-	/** URL del deploy extraída del markdown (si existe) */
+	/** Deploy URL extracted from markdown (if any) */
 	deployUrl?: string
 }
 
-/** Stage del pipeline con jerarquía preservada (events → subevents) */
+/** Pipeline stage with preserved hierarchy (events → subevents) */
 export interface SekiStage {
 	id: string
 	label: string
@@ -40,37 +40,37 @@ export interface SekiStage {
 }
 
 export interface SekiPipelineData {
-	/** Identificador único del pipeline run */
+	/** Unique pipeline run identifier */
 	id: string
-	/** Referencia al código (commit hash o tag) */
+	/** Code reference (commit hash or tag) */
 	ref: string
-	/** Tipo de referencia */
+	/** Reference type */
 	refType: 'COMMIT' | 'TAG'
-	/** Estado actual del pipeline */
+	/** Current pipeline state */
 	state: SekiPipelineState
-	/** Cuando inició el pipeline */
+	/** When the pipeline started */
 	startedAt?: string
-	/** Cuando completó el pipeline */
+	/** When the pipeline completed */
 	completedAt?: string
-	/** Eventos/steps del pipeline (legacy, aplanado) */
+	/** Pipeline events/steps (legacy, flattened) */
 	events: SekiPipelineEvent[]
-	/** Stages del pipeline con jerarquía preservada */
+	/** Pipeline stages with preserved hierarchy */
 	stages?: SekiStage[]
-	/** URL externa para ver el pipeline en la UI del provider */
+	/** External URL to view the pipeline in the provider UI */
 	externalUrl?: string
-	/** Metadata del commit */
+	/** Commit metadata */
 	commit?: {
 		message?: string
 		author?: string
 		avatar?: string
 	}
-	/** Timestamp de última actualización */
+	/** Last update timestamp */
 	updatedAt: string
-	/** Markdown de error del pipeline fallido (si state es FAILED) */
+	/** Error markdown from the failed pipeline (if state is FAILED) */
 	errorMarkdown?: string
-	/** Causa raíz del fallo extraída (1-2 líneas, para mostrar inline) */
+	/** Extracted root cause of failure (1-2 lines, for inline display) */
 	failureSummary?: string
-	/** Acción correctiva sugerida (1 línea) */
+	/** Suggested corrective action (1 line) */
 	failureAction?: string
 }
 

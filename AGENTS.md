@@ -16,6 +16,19 @@
 
 ## Aprendizaje de Mejoras Implementadas
 
+### Mejora #22: System Notifications (Plugin System)
+- **Shared utility**: `src/plugins/notifications.ts` expone `sendSystemNotification(title, body, isError?, url?)`. Cualquier plugin puede emitir notificaciones del sistema operativo sin reimplementar lógica de OS detection.
+- **OS commands**: macOS usa `terminal-notifier` (con `-open <url>` para click action, `-sound default`). Fallback a `osascript` con `sound name "Glass"`. Linux usa `notify-send`. Fallback final a browser Notification API con `onclick`.
+- **Web Audio beep**: Siempre se reproduce un beep junto con la notificación del SO, porque el sonido de las notificaciones nativas no es confiable (permisos, modo foco). Beep ascendente para success, descendente para error (`isError` param).
+- **Global setting**: `systemNotificationsEnabled` (default: `true`) en `releasehub_settings`. Cuando está en `false`, `sendSystemNotification` retorna silenciosamente sin emitir nada. Toggle en `SettingsDialog` sección "Notificaciones del Sistema".
+- **Allow-list**: `terminal-notifier`, `osascript`, `notify-send` agregados a `SAFE_COMMANDS` en `src/utils/security.ts`.
+- **Plugin decoupling**: El toggle Bell del plugin Seki fue eliminado. Los plugins solo emiten notificaciones via `sendSystemNotification`; la app decide si mostrarlas via el setting global.
+- **Seki notifications hook**: `useSekiDeployNotifications` observa el query cache de `plugin:seki:pipeline` y emite notificaciones en transiciones de estado (started/completed/failed). Pasa `window.location.origin + /github/{org}/{repo}` como URL para click action.
+- **Query key unification**: `useSekiPipelinesByEnv` y el monitor del plugin ahora usan el mismo query key `plugin:seki:pipeline` (antes había mismatch con `seki-pipelines-env`). El monitor usa `useSekiPipelinesByEnv` directamente, eliminando query duplicada.
+- **Dead code removed**: `src/plugins/seki/notifications.ts` (plugin-scoped toggle, reemplazado por setting global), `src/plugins/seki/dev/mockData.ts` (sin consumers).
+- **Tests**: `src/plugins/notifications.test.ts` con 7 tests cubriendo mute global, fallbacks en cascada, e invalid JSON.
+- **Verificación**: Build zero-warning, 282 tests exitosos.
+
 ### Mejora #21: Kubernetes Deployed Commit & Drift Status
 - **GIT_COMMIT Extraction**: `parseDeploymentsJson` y `getDeployment` (`src/api/kubectl.ts`) extraen la env var `GIT_COMMIT` de `spec.template.spec.containers[*].env` (ya presente en el `-o json` existente, cero llamadas kubectl extra) → campo `gitCommit?` en `DeploymentInfo`.
 - **Hook**: `useDeployedCommitStatus` (`src/hooks/useDeployedCommitStatus.ts`) resuelve `org/repo` matcheando el namespace del deployment contra repos favoritos/de proyectos (patrón: namespace = nombre repo) y compara con `gh api repos/{org}/{repo}/compare/{sha}...HEAD` (en esa dirección, `ahead_by` = commits de atraso del deploy). Query key `queryKeys.git.compare(repo, sha)` con cache policy `git`. Sha validado con `/^[0-9a-f]{7,40}$/i` antes de interpolar.
@@ -104,7 +117,7 @@
 | 2 | `runCommand` requiere `string[]`. Backend: `spawn` con `shell: false`. Prohibido `..`, `exec`. | `DESIGN.md` §Shell Hardening |
 | 3 | GitHub: solo API/`gh`. Nunca `git` local. Formato `org/repo` explícito. | — |
 | 4 | Build (`node --run build`) obligatorio antes de PR/commit. No proceder si falla. | — |
-| 5 | Seki Pipeline (`src/plugins/pipeline/seki/`): **PROHIBIDO modificar** sin consentimiento explícito. | — |
+| 5 | Seki Plugin (`src/plugins/seki/`): **PROHIBIDO modificar** sin consentimiento explícito. Plugin autocontenido — ver `src/plugins/AGENTS.md`. | — |
 | 6 | No `useQuery` crudo. Todo dato es un **Recurso** (ADR-001). | `ADR.md` |
 | 7 | URL sync: todo estado visual vive en search params (TanStack Router). | `ADR.md` |
 | 8 | Tests: `.test.ts[x]` junto al código. No `__tests__`. | — |
@@ -134,7 +147,7 @@
 - **Type Hygiene**: Prohibido `any`. Interfaces explícitas o `unknown` + validación. Casts de tipo en handlers deben usar `id as typeof stateVariable`. Mocks de test deben sincronizarse con firmas reales mediante casts de interfaces (`as ExecResponse`).
 - **Dashboard Data**: Usar `useRepoDashboardDetails` para acceder a datos de repositorios en el dashboard de GitHub.
 - **Build Log**: Zero-warning build is mandatory. Outdated hook signatures in mocks/tests must be synchronized immediately.
-- **Dead Code Elimination**: Components and hooks identified as orphans must be removed immediately. Legacy hooks `usePipeline.ts`, `usePipelineDetector.ts`, `useKubectlNamespaceAccess.ts`, and `useGitHubActions.ts` have been eradicated. Excepción: la ruta `/dev/seki-preview` y sus archivos en `src/plugins/pipeline/seki/dev/` son un sandbox permanente de iteración visual y NO deben ser borrados.
+- **Dead Code Elimination**: Components and hooks identified as orphans must be removed immediately. Legacy hooks `usePipeline.ts`, `usePipelineDetector.ts`, `useKubectlNamespaceAccess.ts`, and `useGitHubActions.ts` have been eradicated. Excepción: la ruta `/dev/seki-preview` y sus archivos en `src/plugins/seki/dev/` (`sek.mock.json`, `failedDeployMock.ts`) son un sandbox permanente de iteración visual y NO deben ser borrados.
 - **Header Standard (PageLayout)**: Todos los módulos deben seguir el estándar de headers definido en `DESIGN.md` §Header Standard. Title siempre JSX con icon `w-4 h-4 text-primary`. Filtros via `CollectionDropdown`, nunca `IndustrialTabs` ni `select` nativo. Divider `w-px h-6 bg-border` entre dropdowns y search. Refresh via `refreshFn` prop del `PageLayout`, no en `actions`. Module-specific actions como array de `ActionButton` con inline action, `showLabel={false}`, `size="md"`, sin className overrides. No usar `ACTION_DEFINITIONS` en el header.
 - **Kubernetes**: Dashboard must sync 'tab' (favorites|projects) and 'namespace' with search params. View and namespace selection use the shared `CollectionDropdown` (`src/components/shared/CollectionDropdown.tsx`, same pattern as /github), not `IndustrialTabs`. Setup page uses `SetupCard` with `rounded-md` and `text-xs font-medium` labels.
 - **Setup Unification Standard**: Setup pages must use the centralized `SetupCard` component (`src/components/shared/SetupCard.tsx`) and `detectOS` utility (`src/utils/os.ts`). Navigation buttons use `rounded-md` geometry and `text-sm font-medium` typography.
@@ -152,7 +165,7 @@
 - **Novedades Page**: Header with `Newspaper` icon + `text-lg font-semibold`. Content in `border border-border rounded-md bg-card p-6`.
 - **Estructura**: Los componentes de módulo viven siempre en `src/<modulo>/components/`. Globales en `src/components/shared/` o `src/components/ui/`. El directorio raíz `src/components/` debe permanecer libre de archivos `.tsx` directos.
 - **Hardening**: Middleware `spawn` con `shell: false` y timeout obligatorio de 30s (`spawnAsync`). Centralización de seguridad en `src/utils/security.ts`. Allow-list estricto en `/local/exec` (shells y node prohibidos) y `/local/script`. Validación estricta de recursos Kubernetes (RFC 1123) en todos los middlewares locales. SSRF protection con DNS Rebinding protection (pre-resolución obligatoria) bloqueando 127.0.0.0/8, 169.254.0.0/16, CGNAT y IPv6 local. Proxy de salud requiere `servername` (SNI) al usar IPs resueltas.
-- **Seki Pipeline Standards**: Obligatorio usar `useSekiPipelinesByEnv` (`src/plugins/pipeline/seki/`). Las interfaces de eventos (`SekiPipelineEvent`) deben incluir `markdown` para extracción de rutas y detalles de error. El monitor de salud (`useHealthMonitor`) consume nativamente `SekiPipelineEvent[]`, eliminando la necesidad de puentes de mapeo legacy. La nomenclatura de metadatos es estrictamente camelCase (`updatedAt`).
+- **Seki Plugin Standards**: Obligatorio usar `useSekiPipelinesByEnv` (`src/plugins/seki/hooks/`). Las interfaces de eventos (`SekiPipelineEvent`) deben incluir `markdown` para extracción de rutas y detalles de error. El monitor de salud (`useHealthMonitor`) consume nativamente `SekiPipelineEvent[]`, eliminando la necesidad de puentes de mapeo legacy. La nomenclatura de metadatos es estrictamente camelCase (`updatedAt`). El plugin es autocontenido — ver `src/plugins/AGENTS.md`.
 - **cURL Parser**: Hardened state-machine tokenizer in `src/utils/curlParser.ts` supporting compact flags (e.g., `-H'Value'`). URL normalization via `new URL().toString()` ensures consistent formatting. Verified via `src/utils/curlParser.test.ts`.
 - **XSS Protection**: Mandatory HTML escaping in any component using `dangerouslySetInnerHTML`. Log utilities (`logUtils.tsx`) must escape the raw line before applying highlighting tags. Diff viewer (`DiffViewer.tsx`) must provide a safe `escapeHtml` fallback if syntax highlighting fails. Verified via `src/api/xss.test.ts`.
 - **SSRF Hardening Standard**: `isInternalAddress` in `src/utils/security.ts` must account for decimal and hexadecimal IP representations to prevent bypasses. All proxy and health check middlewares must utilize this centralized utility.
@@ -232,7 +245,7 @@
 - **GitHub UI**: Collection navigation and management actions are in the `PageLayout` header. Dashboard-level filtering uses `IndustrialTabs` synced with `filter` search parameter. Technical metadata cels use high-density typography (`text-[10px] font-bold uppercase tracking-wider`).
 - **Estructura**: Los componentes de módulo viven siempre en `src/<modulo>/components/`. Componentes compartidos en `src/components/shared/`.
 - **Hardening**: Middleware `spawn` con `shell: false` y timeout obligatorio de 30s (`spawnAsync`). Centralización de seguridad en `src/utils/security.ts`. SSRF protection con DNS Rebinding protection (pre-resolución obligatoria) bloqueando 127.0.0.0/8, 169.254.0.0/16, CGNAT y IPv6 local, incluyendo representaciones decimales y hexadecimales.
-- **Seki Pipeline Standards**: Obligatorio usar `useSekiPipelinesByEnv` (`src/plugins/pipeline/seki/`). Las interfaces de eventos (`SekiPipelineEvent`) deben incluir `markdown` para extracción de rutas y detalles de error.
+- **Seki Plugin Standards**: Obligatorio usar `useSekiPipelinesByEnv` (`src/plugins/seki/hooks/`). Las interfaces de eventos (`SekiPipelineEvent`) deben incluir `markdown` para extracción de rutas y detalles de error.
 - **cURL Parser**: Hardened state-machine tokenizer in `src/utils/curlParser.ts` supporting compact flags.
 - **XSS Protection**: Mandatory HTML escaping in any component using `dangerouslySetInnerHTML`. Log utilities (`logUtils.tsx`) must escape the raw line. Diff viewer (`DiffViewer.tsx`) must provide a safe `escapeHtml` fallback.
 - **Search State Synchronization**: Redundant local state for search inputs must be avoided. Bind directly to URL search parameters.

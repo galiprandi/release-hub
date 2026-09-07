@@ -1,25 +1,25 @@
 /**
  * Plugin Registry
  *
- * Registro central de plugins y API para comunicación desacoplada.
- * Los plugins usan pluginAPI.registerHealthEndpoint para registrar
- * endpoints de salud. El bridge (healthBridge.ts) los persiste en
- * localStorage y dispatcha un event que la health page escucha.
+ * Central registry of plugins and API for decoupled communication.
+ * Plugins use pluginAPI.registerHealthEndpoint to register health
+ * endpoints. The bridge (healthBridge.ts) persists them to localStorage
+ * and dispatches an event that the health page listens to.
  */
 
 import type { Plugin, PluginAPI, HealthEndpointRegistration } from './types'
 import { registerHealthEndpoint } from './healthBridge'
 import sekiPlugin from './seki'
 
-/** Lista de plugins registrados. Cada plugin se importa desde su carpeta. */
+/** List of registered plugins. Each plugin is imported from its folder. */
 export const plugins: Plugin[] = [
 	sekiPlugin as Plugin,
 ]
 
 /**
- * API que el sistema expone a los plugins.
- * registerHealthEndpoint es siempre funcional (escribe a localStorage
- * via el bridge). La health page escucha los cambios via custom event.
+ * API that the system exposes to plugins.
+ * registerHealthEndpoint is always functional (writes to localStorage
+ * via the bridge). The health page listens for changes via custom event.
  */
 export const pluginAPI: PluginAPI = {
 	registerHealthEndpoint: (endpoint: HealthEndpointRegistration) => {

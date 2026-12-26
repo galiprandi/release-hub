@@ -34,7 +34,9 @@ export function useSekiDeployNotifications({
 }: UseSekiDeployNotificationsOptions) {
 	const queryClient = useQueryClient()
 	const reposRef = useRef(repos)
-	reposRef.current = repos
+	useEffect(() => {
+		reposRef.current = repos
+	}, [repos])
 	const prevStatesRef = useRef<Map<string, RepoEnvState>>(new Map())
 
 	useEffect(() => {

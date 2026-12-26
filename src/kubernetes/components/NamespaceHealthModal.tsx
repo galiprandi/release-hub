@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react"
-import { useQuery } from "@tanstack/react-query"
+import { useQueries, useQuery } from "@tanstack/react-query"
 import { AlertTriangle, ChevronDown, ChevronRight, CircleAlert, CircleDot, Search, Terminal, FileText, CheckCircle2 } from "lucide-react"
-import { applyCachePolicy } from "@/lib/queryKeys"
+import { applyCachePolicy, queryKeys } from "@/lib/queryKeys"
 import type { PodHealthInfo } from "@/api/kubectl"
 import type { DeploymentInfo } from "@/api/kubectl"
 import type { DeploymentWithContext } from "./DeploymentList"
-import { useCommitStatus } from "@/hooks/useCommitStatus"
+import { resolveRepoFromSha, compareCommit } from "@/hooks/useCommitStatus"
 import { BaseDialog } from "@/components/ui/BaseDialog"
 
 export interface NamespaceHealthIssue {
@@ -224,12 +224,49 @@ function useCommitHealth(deployments: DeploymentWithContext[], enabled: boolean)
 			.map(d => ({ name: d.name, sha: d.gitCommit! }))
 	}, [deployments])
 
-	const results = commits.map(c => useCommitStatus(c.sha, enabled))
+	// Step 1: resolve repo per SHA (immutable, cached forever) — one query per commit
+	const repoQueries = useQueries({
+		queries: commits.map(c => ({
+			queryKey: queryKeys.git.compare(c.sha, "repo"),
+			queryFn: async (): Promise<string | null> => {
+				try {
+					return await resolveRepoFromSha(c.sha)
+				} catch {
+					return null
+				}
+			},
+			enabled,
+			...applyCachePolicy("git"),
+			staleTime: Infinity,
+		})),
+	})
+
+	// Step 2: compare against HEAD — one query per commit, gated on its repo resolution
+	const compareQueries = useQueries({
+		queries: commits.map((c, i) => ({
+			queryKey: queryKeys.git.compare(c.sha, "search"),
+			queryFn: async () => {
+				const repo = repoQueries[i].data
+				if (!repo) return null
+				try {
+					return await compareCommit(repo, c.sha)
+				} catch {
+					return null
+				}
+			},
+			enabled: enabled && !!repoQueries[i].data,
+			...applyCachePolicy("git"),
+			staleTime: 60 * 1000,
+		})),
+	})
 
 	return useMemo(() => {
-		const behind = results
-			.map((r, i) => ({ ...r, name: commits[i].name }))
-			.filter(r => r.status === 'behind')
+		const behind: { name: string; behindBy: number }[] = []
+		commits.forEach((c, i) => {
+			const compare = compareQueries[i].data
+			if (!compare || compare.status === "identical" || compare.aheadBy === 0) return
+			behind.push({ name: c.name, behindBy: compare.aheadBy })
+		})
 
 		if (behind.length === 0) return null
 
@@ -239,7 +276,7 @@ function useCommitHealth(deployments: DeploymentWithContext[], enabled: boolean)
 			count: behind.length,
 			deployments: behind.map(r => ({ name: r.name, behindBy: r.behindBy })),
 		} satisfies NamespaceHealthIssue
-	}, [results, commits])
+	}, [commits, compareQueries])
 }
 
 /**

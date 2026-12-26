@@ -105,14 +105,20 @@ export function LogsViewer({
 		refetchInterval: 3000,
 	});
 
+	const [now, setNow] = useState(() => Date.now());
+	useEffect(() => {
+		const id = setInterval(() => setNow(Date.now()), 5000);
+		return () => clearInterval(id);
+	}, []);
+
 	const lastLogTime = useMemo(() => {
 		if (!dataUpdatedAt) return null;
-		const diff = Math.floor((Date.now() - dataUpdatedAt) / 1000);
+		const diff = Math.floor((now - dataUpdatedAt) / 1000);
 		if (diff < 5) return "ahora";
 		if (diff < 60) return `hace ${diff}s`;
 		if (diff < 3600) return `hace ${Math.floor(diff / 60)}m`;
 		return `hace ${Math.floor(diff / 3600)}h`;
-	}, [dataUpdatedAt]);
+	}, [dataUpdatedAt, now]);
 
 	// Concatenate all pages to get accumulated logs
 	const logs = logsData?.pages?.join('\n') || "";

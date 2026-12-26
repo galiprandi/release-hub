@@ -51,7 +51,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
       pull-requests: write
     steps:
       - uses: actions/checkout@v4
@@ -74,13 +74,11 @@ jobs:
       - name: Generate BEHAVIOR.md
         run: node .agents/skills/context-organizer/scripts/compile-behavior.mjs
 
-      # Auto-commit BEHAVIOR.md on main pushes (skips CI to avoid loops)
-      - name: Commit BEHAVIOR.md
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        uses: stefanzweifel/git-auto-commit-action@v5
-        with:
-          commit_message: "chore: update BEHAVIOR.md [skip ci]"
-          file_pattern: BEHAVIOR.md
+      # Verify BEHAVIOR.md is fresh — auto-committing to main is impossible
+      # with branch protection, so staleness fails the gate instead.
+      # Regenerate locally with: npx vitest run --reporter=json --outputFile=.context/test-results.json && node .agents/skills/context-organizer/scripts/compile-behavior.mjs
+      - name: Verify BEHAVIOR.md is up to date
+        run: git diff --exit-code BEHAVIOR.md
 
       # Coverage report on PRs (runs even if tests failed, for visibility)
       - name: Coverage report

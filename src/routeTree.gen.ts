@@ -9,44 +9,29 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TerminalRouteImport } from './routes/terminal'
-import { Route as KubernetesRouteImport } from './routes/kubernetes'
-import { Route as GithubRouteImport } from './routes/github'
-import { Route as FetcherRouteImport } from './routes/fetcher'
-import { Route as DockerRouteImport } from './routes/docker'
 import { Route as DiffRouteImport } from './routes/diff'
-import { Route as NovedadesIndexRouteImport } from './routes/novedades/index'
-import { Route as KubernetesIndexRouteImport } from './routes/kubernetes/index'
-import { Route as HealthIndexRouteImport } from './routes/health/index'
-import { Route as GithubIndexRouteImport } from './routes/github/index'
-import { Route as FetcherIndexRouteImport } from './routes/fetcher/index'
-import { Route as DockerIndexRouteImport } from './routes/docker/index'
-import { Route as KubernetesSetupRouteImport } from './routes/kubernetes/setup'
-import { Route as GithubSetupRouteImport } from './routes/github/setup'
-import { Route as FetcherSetupRouteImport } from './routes/fetcher/setup'
-import { Route as DockerSetupRouteImport } from './routes/docker/setup'
-import { Route as DevSekiPreviewRouteImport } from './routes/dev/seki-preview'
+import { Route as DockerRouteImport } from './routes/docker'
+import { Route as FetcherRouteImport } from './routes/fetcher'
+import { Route as GithubRouteImport } from './routes/github'
+import { Route as KubernetesRouteImport } from './routes/kubernetes'
+import { Route as TerminalRouteImport } from './routes/terminal'
 import { Route as DevPulsarPreviewRouteImport } from './routes/dev/pulsar-preview'
+import { Route as DevSekiPreviewRouteImport } from './routes/dev/seki-preview'
+import { Route as DockerIndexRouteImport } from './routes/docker/index'
+import { Route as DockerSetupRouteImport } from './routes/docker/setup'
+import { Route as FetcherIndexRouteImport } from './routes/fetcher/index'
+import { Route as FetcherSetupRouteImport } from './routes/fetcher/setup'
+import { Route as GithubIndexRouteImport } from './routes/github/index'
+import { Route as GithubSetupRouteImport } from './routes/github/setup'
+import { Route as HealthIndexRouteImport } from './routes/health/index'
+import { Route as KubernetesIndexRouteImport } from './routes/kubernetes/index'
+import { Route as KubernetesSetupRouteImport } from './routes/kubernetes/setup'
+import { Route as NovedadesIndexRouteImport } from './routes/novedades/index'
 import { Route as GithubOrgRepoRouteImport } from './routes/github/$org.$repo'
 
-const TerminalRoute = TerminalRouteImport.update({
-  id: '/terminal',
-  path: '/terminal',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const KubernetesRoute = KubernetesRouteImport.update({
-  id: '/kubernetes',
-  path: '/kubernetes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GithubRoute = GithubRouteImport.update({
-  id: '/github',
-  path: '/github',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FetcherRoute = FetcherRouteImport.update({
-  id: '/fetcher',
-  path: '/fetcher',
+const DiffRoute = DiffRouteImport.update({
+  id: '/diff',
+  path: '/diff',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DockerRoute = DockerRouteImport.update({
@@ -54,14 +39,69 @@ const DockerRoute = DockerRouteImport.update({
   path: '/docker',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DiffRoute = DiffRouteImport.update({
-  id: '/diff',
-  path: '/diff',
+const FetcherRoute = FetcherRouteImport.update({
+  id: '/fetcher',
+  path: '/fetcher',
   getParentRoute: () => rootRouteImport,
 } as any)
-const NovedadesIndexRoute = NovedadesIndexRouteImport.update({
-  id: '/novedades/',
-  path: '/novedades/',
+const GithubRoute = GithubRouteImport.update({
+  id: '/github',
+  path: '/github',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KubernetesRoute = KubernetesRouteImport.update({
+  id: '/kubernetes',
+  path: '/kubernetes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TerminalRoute = TerminalRouteImport.update({
+  id: '/terminal',
+  path: '/terminal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevPulsarPreviewRoute = DevPulsarPreviewRouteImport.update({
+  id: '/dev/pulsar-preview',
+  path: '/dev/pulsar-preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevSekiPreviewRoute = DevSekiPreviewRouteImport.update({
+  id: '/dev/seki-preview',
+  path: '/dev/seki-preview',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DockerIndexRoute = DockerIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DockerRoute,
+} as any)
+const DockerSetupRoute = DockerSetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => DockerRoute,
+} as any)
+const FetcherIndexRoute = FetcherIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => FetcherRoute,
+} as any)
+const FetcherSetupRoute = FetcherSetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => FetcherRoute,
+} as any)
+const GithubIndexRoute = GithubIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => GithubRoute,
+} as any)
+const GithubSetupRoute = GithubSetupRouteImport.update({
+  id: '/setup',
+  path: '/setup',
+  getParentRoute: () => GithubRoute,
+} as any)
+const HealthIndexRoute = HealthIndexRouteImport.update({
+  id: '/health/',
+  path: '/health/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const KubernetesIndexRoute = KubernetesIndexRouteImport.update({
@@ -69,54 +109,14 @@ const KubernetesIndexRoute = KubernetesIndexRouteImport.update({
   path: '/',
   getParentRoute: () => KubernetesRoute,
 } as any)
-const HealthIndexRoute = HealthIndexRouteImport.update({
-  id: '/health/',
-  path: '/health/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GithubIndexRoute = GithubIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => GithubRoute,
-} as any)
-const FetcherIndexRoute = FetcherIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => FetcherRoute,
-} as any)
-const DockerIndexRoute = DockerIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => DockerRoute,
-} as any)
 const KubernetesSetupRoute = KubernetesSetupRouteImport.update({
   id: '/setup',
   path: '/setup',
   getParentRoute: () => KubernetesRoute,
 } as any)
-const GithubSetupRoute = GithubSetupRouteImport.update({
-  id: '/setup',
-  path: '/setup',
-  getParentRoute: () => GithubRoute,
-} as any)
-const FetcherSetupRoute = FetcherSetupRouteImport.update({
-  id: '/setup',
-  path: '/setup',
-  getParentRoute: () => FetcherRoute,
-} as any)
-const DockerSetupRoute = DockerSetupRouteImport.update({
-  id: '/setup',
-  path: '/setup',
-  getParentRoute: () => DockerRoute,
-} as any)
-const DevSekiPreviewRoute = DevSekiPreviewRouteImport.update({
-  id: '/dev/seki-preview',
-  path: '/dev/seki-preview',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DevPulsarPreviewRoute = DevPulsarPreviewRouteImport.update({
-  id: '/dev/pulsar-preview',
-  path: '/dev/pulsar-preview',
+const NovedadesIndexRoute = NovedadesIndexRouteImport.update({
+  id: '/novedades/',
+  path: '/novedades/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GithubOrgRepoRoute = GithubOrgRepoRouteImport.update({
@@ -262,32 +262,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/terminal': {
-      id: '/terminal'
-      path: '/terminal'
-      fullPath: '/terminal'
-      preLoaderRoute: typeof TerminalRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/kubernetes': {
-      id: '/kubernetes'
-      path: '/kubernetes'
-      fullPath: '/kubernetes'
-      preLoaderRoute: typeof KubernetesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/github': {
-      id: '/github'
-      path: '/github'
-      fullPath: '/github'
-      preLoaderRoute: typeof GithubRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/fetcher': {
-      id: '/fetcher'
-      path: '/fetcher'
-      fullPath: '/fetcher'
-      preLoaderRoute: typeof FetcherRouteImport
+    '/diff': {
+      id: '/diff'
+      path: '/diff'
+      fullPath: '/diff'
+      preLoaderRoute: typeof DiffRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/docker': {
@@ -297,18 +276,95 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DockerRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/diff': {
-      id: '/diff'
-      path: '/diff'
-      fullPath: '/diff'
-      preLoaderRoute: typeof DiffRouteImport
+    '/fetcher': {
+      id: '/fetcher'
+      path: '/fetcher'
+      fullPath: '/fetcher'
+      preLoaderRoute: typeof FetcherRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/novedades/': {
-      id: '/novedades/'
-      path: '/novedades'
-      fullPath: '/novedades/'
-      preLoaderRoute: typeof NovedadesIndexRouteImport
+    '/github': {
+      id: '/github'
+      path: '/github'
+      fullPath: '/github'
+      preLoaderRoute: typeof GithubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kubernetes': {
+      id: '/kubernetes'
+      path: '/kubernetes'
+      fullPath: '/kubernetes'
+      preLoaderRoute: typeof KubernetesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terminal': {
+      id: '/terminal'
+      path: '/terminal'
+      fullPath: '/terminal'
+      preLoaderRoute: typeof TerminalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev/pulsar-preview': {
+      id: '/dev/pulsar-preview'
+      path: '/dev/pulsar-preview'
+      fullPath: '/dev/pulsar-preview'
+      preLoaderRoute: typeof DevPulsarPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev/seki-preview': {
+      id: '/dev/seki-preview'
+      path: '/dev/seki-preview'
+      fullPath: '/dev/seki-preview'
+      preLoaderRoute: typeof DevSekiPreviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/docker/': {
+      id: '/docker/'
+      path: '/'
+      fullPath: '/docker/'
+      preLoaderRoute: typeof DockerIndexRouteImport
+      parentRoute: typeof DockerRoute
+    }
+    '/docker/setup': {
+      id: '/docker/setup'
+      path: '/setup'
+      fullPath: '/docker/setup'
+      preLoaderRoute: typeof DockerSetupRouteImport
+      parentRoute: typeof DockerRoute
+    }
+    '/fetcher/': {
+      id: '/fetcher/'
+      path: '/'
+      fullPath: '/fetcher/'
+      preLoaderRoute: typeof FetcherIndexRouteImport
+      parentRoute: typeof FetcherRoute
+    }
+    '/fetcher/setup': {
+      id: '/fetcher/setup'
+      path: '/setup'
+      fullPath: '/fetcher/setup'
+      preLoaderRoute: typeof FetcherSetupRouteImport
+      parentRoute: typeof FetcherRoute
+    }
+    '/github/': {
+      id: '/github/'
+      path: '/'
+      fullPath: '/github/'
+      preLoaderRoute: typeof GithubIndexRouteImport
+      parentRoute: typeof GithubRoute
+    }
+    '/github/setup': {
+      id: '/github/setup'
+      path: '/setup'
+      fullPath: '/github/setup'
+      preLoaderRoute: typeof GithubSetupRouteImport
+      parentRoute: typeof GithubRoute
+    }
+    '/health/': {
+      id: '/health/'
+      path: '/health'
+      fullPath: '/health/'
+      preLoaderRoute: typeof HealthIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/kubernetes/': {
@@ -318,34 +374,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KubernetesIndexRouteImport
       parentRoute: typeof KubernetesRoute
     }
-    '/health/': {
-      id: '/health/'
-      path: '/health'
-      fullPath: '/health/'
-      preLoaderRoute: typeof HealthIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/github/': {
-      id: '/github/'
-      path: '/'
-      fullPath: '/github/'
-      preLoaderRoute: typeof GithubIndexRouteImport
-      parentRoute: typeof GithubRoute
-    }
-    '/fetcher/': {
-      id: '/fetcher/'
-      path: '/'
-      fullPath: '/fetcher/'
-      preLoaderRoute: typeof FetcherIndexRouteImport
-      parentRoute: typeof FetcherRoute
-    }
-    '/docker/': {
-      id: '/docker/'
-      path: '/'
-      fullPath: '/docker/'
-      preLoaderRoute: typeof DockerIndexRouteImport
-      parentRoute: typeof DockerRoute
-    }
     '/kubernetes/setup': {
       id: '/kubernetes/setup'
       path: '/setup'
@@ -353,39 +381,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof KubernetesSetupRouteImport
       parentRoute: typeof KubernetesRoute
     }
-    '/github/setup': {
-      id: '/github/setup'
-      path: '/setup'
-      fullPath: '/github/setup'
-      preLoaderRoute: typeof GithubSetupRouteImport
-      parentRoute: typeof GithubRoute
-    }
-    '/fetcher/setup': {
-      id: '/fetcher/setup'
-      path: '/setup'
-      fullPath: '/fetcher/setup'
-      preLoaderRoute: typeof FetcherSetupRouteImport
-      parentRoute: typeof FetcherRoute
-    }
-    '/docker/setup': {
-      id: '/docker/setup'
-      path: '/setup'
-      fullPath: '/docker/setup'
-      preLoaderRoute: typeof DockerSetupRouteImport
-      parentRoute: typeof DockerRoute
-    }
-    '/dev/seki-preview': {
-      id: '/dev/seki-preview'
-      path: '/dev/seki-preview'
-      fullPath: '/dev/seki-preview'
-      preLoaderRoute: typeof DevSekiPreviewRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dev/pulsar-preview': {
-      id: '/dev/pulsar-preview'
-      path: '/dev/pulsar-preview'
-      fullPath: '/dev/pulsar-preview'
-      preLoaderRoute: typeof DevPulsarPreviewRouteImport
+    '/novedades/': {
+      id: '/novedades/'
+      path: '/novedades'
+      fullPath: '/novedades/'
+      preLoaderRoute: typeof NovedadesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/github/$org/$repo': {

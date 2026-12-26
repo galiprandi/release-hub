@@ -1,4 +1,4 @@
-import '@testing-library/jest-dom'
+import '@testing-library/jest-dom/vitest'
 import 'vitest-canvas-mock'
 import React from 'react'
 import { expect, afterEach, vi } from 'vitest'
@@ -15,11 +15,11 @@ afterEach(() => {
 })
 
 // Mock ResizeObserver for Radix UI components
-global.ResizeObserver = vi.fn().mockImplementation(() => ({
-  observe: vi.fn(),
-  unobserve: vi.fn(),
-  disconnect: vi.fn(),
-}))
+global.ResizeObserver = class ResizeObserverMock {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
 
 // Mock localStorage
 const localStorageMock = {

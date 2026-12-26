@@ -24,7 +24,7 @@ interface ResolvedCommit {
  * Resolves the GitHub repo from a commit SHA using GitHub's commit search API.
  * The mapping SHA → repo is immutable, so we cache it with staleTime: Infinity.
  */
-async function resolveRepoFromSha(sha: string): Promise<string | null> {
+export async function resolveRepoFromSha(sha: string): Promise<string | null> {
 	const searchResponse = await runCommand([
 		"gh", "api", `search/commits?q=${sha}`, "--jq", ".items[0].repository.full_name",
 	]);
@@ -36,7 +36,7 @@ async function resolveRepoFromSha(sha: string): Promise<string | null> {
  * Compares a commit against HEAD for a given repo.
  * The result changes with each push, so we use staleTime: 1min.
  */
-async function compareCommit(repo: string, sha: string): Promise<{ status: string; aheadBy: number }> {
+export async function compareCommit(repo: string, sha: string): Promise<{ status: string; aheadBy: number }> {
 	const compareResponse = await runCommand([
 		"gh", "api", `repos/${repo}/compare/${sha}...HEAD`,
 		"--jq", "{status: .status, ahead_by: .ahead_by}",

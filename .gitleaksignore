@@ -1,0 +1,19 @@
+# False positives only: test fixtures and sanitized dev mocks — no real credentials.
+# Fingerprints are commit-scoped to the post-rewrite history (Dec 2025).
+155c392d88b6f22674d96df873e85381bed3201b:src/utils/curlParser.test.ts:curl-auth-header:25
+755782d281d9364cf532f8f454790096e77e6665:src/plugins/pipeline/seki/dev/failedDeployMock.ts:generic-api-key:61
+755782d281d9364cf532f8f454790096e77e6665:src/plugins/pipeline/seki/dev/failedDeployMock.ts:generic-api-key:62
+755782d281d9364cf532f8f454790096e77e6665:src/plugins/pipeline/seki/dev/failedDeployMock.ts:generic-api-key:68
+755782d281d9364cf532f8f454790096e77e6665:src/plugins/pipeline/seki/dev/failedDeployMock.ts:generic-api-key:69
+755782d281d9364cf532f8f454790096e77e6665:src/plugins/pipeline/seki/dev/failedDeployMock.ts:generic-api-key:70
+755782d281d9364cf532f8f454790096e77e6665:src/plugins/pipeline/seki/dev/failedDeployMock.ts:generic-api-key:72
+755782d281d9364cf532f8f454790096e77e6665:src/plugins/pipeline/seki/dev/sek.mock.json:generic-api-key:1
+8a3faf3aa8f081354f38105e8fe2883756f0d227:src/hooks/useSekiTokenRefresh.test.tsx:generic-api-key:22
+8af5f2f0c70a7a0fce88a5bc628f4891c3c82b3e:src/plugins/pipeline/seki/dev/failedDeployMock.ts:generic-api-key:61
+8af5f2f0c70a7a0fce88a5bc628f4891c3c82b3e:src/plugins/pipeline/seki/dev/failedDeployMock.ts:generic-api-key:62
+8af5f2f0c70a7a0fce88a5bc628f4891c3c82b3e:src/plugins/pipeline/seki/dev/failedDeployMock.ts:generic-api-key:68
+8af5f2f0c70a7a0fce88a5bc628f4891c3c82b3e:src/plugins/pipeline/seki/dev/failedDeployMock.ts:generic-api-key:69
+8af5f2f0c70a7a0fce88a5bc628f4891c3c82b3e:src/plugins/pipeline/seki/dev/failedDeployMock.ts:generic-api-key:70
+8af5f2f0c70a7a0fce88a5bc628f4891c3c82b3e:src/plugins/pipeline/seki/dev/failedDeployMock.ts:generic-api-key:72
+a6ef7c077a5de4b173fd455a29dc200366262a6e:src/plugins/pipeline/seki/dev/sek.mock.json:generic-api-key:1
+

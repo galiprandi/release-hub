@@ -5,11 +5,13 @@ import type { IncomingMessage, Server } from 'node:http';
 
 // Mock ws and node-pty
 vi.mock('ws', () => {
-  const WebSocketServer = vi.fn(() => ({
-    handleUpgrade: vi.fn((_req, _socket, _head, cb) => cb({ on: vi.fn(), send: vi.fn(), close: vi.fn(), readyState: 1 })),
-    on: vi.fn(),
-    emit: vi.fn(),
-  }));
+  const WebSocketServer = vi.fn(function () {
+    return {
+      handleUpgrade: vi.fn((_req, _socket, _head, cb) => cb({ on: vi.fn(), send: vi.fn(), close: vi.fn(), readyState: 1 })),
+      on: vi.fn(),
+      emit: vi.fn(),
+    };
+  });
   return { WebSocketServer, WebSocket: vi.fn() };
 });
 

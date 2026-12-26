@@ -58,18 +58,18 @@ LAST SEEN   TYPE      REASON                    OBJECT                          
 16m         Normal    Pulled                    pod/reports-dp-f68b9885d-m54qv   Container image "us-east1-docker.pkg.dev/example-project/seki/base/curl:v1" already present on machine and can be accessed by the pod
 16m         Normal    Created                   pod/reports-dp-f68b9885d-m54qv   Container created
 16m         Normal    Started                   pod/reports-dp-f68b9885d-m54qv   Container started
-26s         Normal    Pulling                   pod/reports-dp-f68b9885d-m54qv   Pulling image "us-east1-docker.pkg.dev/example-project/my-product/app/reports/api:c5935b99bebbd972502541fe985f7b80"
-15m         Normal    Pulled                    pod/reports-dp-f68b9885d-m54qv   Successfully pulled image "us-east1-docker.pkg.dev/example-project/my-product/app/reports/api:c5935b99bebbd972502541fe985f7b80" in 39.443s (39.443s including waiting). Image size: 302994620 bytes.
+26s         Normal    Pulling                   pod/reports-dp-f68b9885d-m54qv   Pulling image "us-east1-docker.pkg.dev/example-project/my-product/app/reports/api:00000001000000010000000100000001"
+15m         Normal    Pulled                    pod/reports-dp-f68b9885d-m54qv   Successfully pulled image "us-east1-docker.pkg.dev/example-project/my-product/app/reports/api:00000002000000020000000200000002" in 39.443s (39.443s including waiting). Image size: 302994620 bytes.
 12m         Normal    Created                   pod/reports-dp-f68b9885d-m54qv   Container created
 12m         Normal    Started                   pod/reports-dp-f68b9885d-m54qv   Container started
 10s         Warning   Unhealthy                 pod/reports-dp-f68b9885d-m54qv   Liveness probe failed: Get "http://10.15.32.81:8080/health": dial tcp 10.15.32.81:8080: connect: connection refused
 12m         Warning   Unhealthy                 pod/reports-dp-f68b9885d-m54qv   Readiness probe failed: Get "http://10.15.32.81:8080/health": dial tcp 10.15.32.81:8080: connect: connection refused
 13m         Normal    Killing                   pod/reports-dp-f68b9885d-m54qv   Container app failed liveness probe, will be restarted
-14m         Normal    Pulled                    pod/reports-dp-f68b9885d-m54qv   Successfully pulled image "us-east1-docker.pkg.dev/example-project/my-product/app/reports/api:c5935b99bebbd972502541fe985f7b80" in 328ms (328ms including waiting). Image size: 302994620 bytes.
-13m         Normal    Pulled                    pod/reports-dp-f68b9885d-m54qv   Successfully pulled image "us-east1-docker.pkg.dev/example-project/my-product/app/reports/api:c5935b99bebbd972502541fe985f7b80" in 345ms (345ms including waiting). Image size: 302994620 bytes.
-13m         Normal    Pulled                    pod/reports-dp-f68b9885d-m54qv   Successfully pulled image "us-east1-docker.pkg.dev/example-project/my-product/app/reports/api:c5935b99bebbd972502541fe985f7b80" in 295ms (295ms including waiting). Image size: 302994620 bytes.
+14m         Normal    Pulled                    pod/reports-dp-f68b9885d-m54qv   Successfully pulled image "us-east1-docker.pkg.dev/example-project/my-product/app/reports/api:00000003000000030000000300000003" in 328ms (328ms including waiting). Image size: 302994620 bytes.
+13m         Normal    Pulled                    pod/reports-dp-f68b9885d-m54qv   Successfully pulled image "us-east1-docker.pkg.dev/example-project/my-product/app/reports/api:00000004000000040000000400000004" in 345ms (345ms including waiting). Image size: 302994620 bytes.
+13m         Normal    Pulled                    pod/reports-dp-f68b9885d-m54qv   Successfully pulled image "us-east1-docker.pkg.dev/example-project/my-product/app/reports/api:00000005000000050000000500000005" in 295ms (295ms including waiting). Image size: 302994620 bytes.
 9m45s       Warning   BackOff                   pod/reports-dp-f68b9885d-m54qv   Back-off restarting failed container app in pod reports-dp-f68b9885d-m54qv_my-product(ae434609-7a7a-4ff9-93eb-aa6dc9de55e3)
-12m         Normal    Pulled                    pod/reports-dp-f68b9885d-m54qv   Successfully pulled image "us-east1-docker.pkg.dev/example-project/my-product/app/reports/api:c5935b99bebbd972502541fe985f7b80" in 316ms (316ms including waiting). Image size: 302994620 bytes.
+12m         Normal    Pulled                    pod/reports-dp-f68b9885d-m54qv   Successfully pulled image "us-east1-docker.pkg.dev/example-project/my-product/app/reports/api:00000006000000060000000600000006" in 316ms (316ms including waiting). Image size: 302994620 bytes.
 6m28s       Normal    LoadBalancerNegTimeout    pod/reports-dp-f68b9885d-m54qv   Timeout waiting for pod to become healthy in at least one of the NEG(s): [k8s1-138e3498-my-product-reports-svc-80-52906662]. Marking condition "cloud.google.com/load-balancer-neg-ready" to True.
 
 \`\`\`
